@@ -4,6 +4,10 @@
 
 A web chatbot that answers students' questions from their own university exam outlines. The AI runs on one Windows PC through [Ollama](https://ollama.com), so questions are not sent to a cloud AI service. The interface is in English and Vietnamese, with a button to switch. The course documents, and the quizzes and outlines made from them, are in Vietnamese.
 
+![A question in English about encryption, answered with numbered citations; the cited Vietnamese passage is open below the answer](docs/images/answer.webp)
+
+*A real answer from `qwen3.5:9b` on the [sample documents](#try-it-with-the-sample-documents). The source passage opens under the answer, so students can check it.*
+
 ## What it does
 
 - **Answers from the documents.** Hybrid search (bge-m3 embeddings plus BM25) finds the relevant passages. The answer cites them and links to the source file.
@@ -13,6 +17,10 @@ A web chatbot that answers students' questions from their own university exam ou
 - **Practice exams.** Scoring, explanations of wrong answers, and generated quizzes and outlines for each subject.
 - **Stays on topic.** It explains security concepts but refuses to help attack anyone, and it refuses non-academic requests.
 - **Serves several people at once.** Four answers in parallel, a visible queue, per-user limits, and shared answers for identical questions.
+
+![A graded practice exam showing the score, the wrong answers and the source of each answer](docs/images/practice.webp)
+
+*A practice exam from the sample documents after grading. The subject and questions stay in Vietnamese, as in the real exams.*
 
 ## Measured results
 
