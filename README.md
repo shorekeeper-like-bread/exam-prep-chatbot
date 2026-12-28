@@ -1,5 +1,7 @@
 # Exam Prep Chatbot
 
+[![CI](https://github.com/shorekeeper-like-bread/exam-prep-chatbot/actions/workflows/ci.yml/badge.svg)](https://github.com/shorekeeper-like-bread/exam-prep-chatbot/actions/workflows/ci.yml)
+
 A web chatbot that answers students' questions from their own university exam outlines. The AI runs on one Windows PC through [Ollama](https://ollama.com), so questions are not sent to a cloud AI service. The interface and the documents are in Vietnamese.
 
 ## What it does
@@ -32,7 +34,7 @@ Answers can be wrong, above all for questions without a key. The page tells the 
 
 ## The documents are not included
 
-The outlines belong to their authors and are not in this repository, and neither is the index built from them. **A fresh clone does not run until you build an index from your own documents.** Subject names in `scripts/subjects.py` match the original collection, so edit them for yours.
+The outlines belong to their authors and are not in this repository, and neither is the index built from them. **A fresh clone does not run until you build an index**, either from the small sample below or from your own documents. Subject names in `scripts/subjects.py` match the original collection, so edit them for yours.
 
 ## Setup (Windows, Python 3.12, 8 GB GPU)
 
@@ -43,7 +45,19 @@ ollama pull qwen3.5:9b
 ollama pull bge-m3
 ```
 
-Put `vie.traineddata` and `eng.traineddata` from [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast) in `data\tessdata_fast` for OCR, and create `data\titles.json` containing `{}` (optional display names for files). Then build the index from a public Google Drive folder:
+### Try it with the sample documents
+
+`sample/` holds two short subjects written for this project (information security and introductory AI) with 22 practice questions. With Ollama running:
+
+```powershell
+.venv\Scripts\python.exe scripts\make_sample.py
+```
+
+Then go to [Run](#run). Source links in the sample do not open, because the files are not on Google Drive.
+
+### Use your own documents
+
+Delete `data\` first if you tried the sample. Put `vie.traineddata` and `eng.traineddata` from [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast) in `data\tessdata_fast` for OCR, and create `data\titles.json` containing `{}` (optional display names for files). Then build the index from a public Google Drive folder:
 
 ```powershell
 .venv\Scripts\python.exe scripts\list_drive.py <drive-folder-id> data\drive_list.json
@@ -60,6 +74,10 @@ Double-click `CHAY-CHATBOT.bat`, wait about 15 seconds, then open http://localho
 
 `MO-LINK-THU.bat` opens a temporary Internet link. It needs `cloudflared.exe` from Cloudflare in `tools\`.
 
+## Tests
+
+CI runs the tests that need no AI, on the sample documents: the safe calculator, request parsing, splitting pasted questions, shared answers and usage statistics. The results table above comes from the other `scripts/test_*.py` files, which need Ollama, the full document set and a GPU, so CI does not repeat them.
+
 ## Code map
 
 | Path | Role |
@@ -74,6 +92,7 @@ Double-click `CHAY-CHATBOT.bat`, wait about 15 seconds, then open http://localho
 | `app/prompts/` | Prompts |
 | `app/static/index.html` | The whole page in one file |
 | `scripts/` | Data pipeline and tests |
+| `sample/` | Sample documents |
 
 ## Third-party components
 

@@ -1,0 +1,85 @@
+Chương 1. Ba mục tiêu của an toàn thông tin
+Tính bí mật: chỉ người được phép mới đọc được dữ liệu. Mã hoá và phân quyền phục vụ mục tiêu này.
+Tính toàn vẹn: dữ liệu không bị sửa đổi trái phép. Hàm băm và chữ ký số giúp phát hiện thay đổi.
+Tính sẵn sàng: người dùng hợp lệ truy cập được hệ thống khi cần. Sao lưu và máy chủ dự phòng phục vụ mục tiêu này.
+Nguyên tắc đặc quyền tối thiểu: mỗi người dùng hoặc chương trình chỉ được cấp đúng quyền cần cho công việc của mình.
+---
+Chương 2. Mật mã cơ bản
+Mã hoá đối xứng dùng cùng một khoá để mã hoá và giải mã, ví dụ AES. Tốc độ nhanh nhưng hai bên phải trao khoá an toàn.
+Mã hoá bất đối xứng dùng một cặp khoá: khoá công khai để mã hoá, khoá riêng để giải mã, ví dụ RSA. Tốc độ chậm nên thường chỉ dùng để trao khoá.
+Giao thức TLS kết hợp cả hai: dùng mật mã bất đối xứng để thoả thuận khoá phiên, sau đó mã hoá dữ liệu bằng khoá đối xứng.
+Hàm băm biến dữ liệu thành chuỗi có độ dài cố định và không đảo ngược được, ví dụ SHA-256. Mật khẩu phải được lưu bằng hàm băm chậm có muối như bcrypt hoặc Argon2.
+---
+Chương 3. Lỗ hổng web thường gặp
+SQL injection xảy ra khi dữ liệu người dùng nhập được ghép thẳng vào câu lệnh SQL. Cách phòng chống chính là dùng câu lệnh có tham số.
+XSS (cross-site scripting) xảy ra khi trang web hiển thị dữ liệu người dùng nhập mà không mã hoá ký tự đặc biệt, khiến trình duyệt chạy mã lạ.
+CSRF lợi dụng phiên đăng nhập sẵn có để gửi yêu cầu ngoài ý muốn của người dùng. Cách phòng chống là dùng mã CSRF và cookie SameSite.
+Prompt injection là việc chèn chỉ dẫn vào dữ liệu mà mô hình ngôn ngữ đọc, để mô hình làm trái ý người vận hành.
+---
+Câu hỏi ôn tập
+Câu 1. Mục tiêu nào bảo đảm chỉ người được phép mới đọc được dữ liệu?
+A. Tính bí mật
+B. Tính toàn vẹn
+C. Tính sẵn sàng
+D. Tính chống chối bỏ
+Đáp án: A
+Câu 2. Sao lưu dữ liệu và máy chủ dự phòng phục vụ chủ yếu cho mục tiêu nào?
+A. Tính bí mật
+B. Tính sẵn sàng
+C. Tính ẩn danh
+D. Tính riêng tư
+Đáp án: B
+Câu 3. Thuật toán nào sau đây là mã hoá đối xứng?
+A. RSA
+B. SHA-256
+C. AES
+D. Diffie-Hellman
+Đáp án: C
+Câu 4. Trong mã hoá bất đối xứng, người gửi dùng khoá nào để mã hoá thông điệp cho người nhận?
+A. Khoá riêng của người gửi
+B. Khoá riêng của người nhận
+C. Khoá phiên của người gửi
+D. Khoá công khai của người nhận
+Đáp án: D
+Câu 5. Giao thức TLS dùng mật mã bất đối xứng chủ yếu để làm gì?
+A. Thoả thuận khoá phiên
+B. Nén dữ liệu truyền đi
+C. Tăng tốc độ đường truyền
+D. Phân giải tên miền
+Đáp án: A
+Câu 6. Cách phòng chống SQL injection hiệu quả nhất là gì?
+A. Đổi tên bảng dữ liệu
+B. Dùng câu lệnh có tham số
+C. Ẩn thanh địa chỉ
+D. Tăng bộ nhớ máy chủ
+Đáp án: B
+Câu 7. Mật khẩu người dùng nên được lưu bằng cách nào?
+A. Văn bản thường
+B. Mã hoá Base64
+C. Hàm băm chậm có muối như Argon2
+D. Hàm băm MD5 không muối
+Đáp án: C
+Câu 8. Cuộc tấn công nào lợi dụng phiên đăng nhập sẵn có của nạn nhân?
+A. Nghe lén Wi-Fi
+B. Dò mật khẩu
+C. Từ chối dịch vụ
+D. CSRF
+Đáp án: D
+Câu 9. Nguyên tắc đặc quyền tối thiểu yêu cầu điều gì?
+A. Chỉ cấp đúng quyền cần cho công việc
+B. Cấp quyền quản trị cho mọi người
+C. Thu hồi quyền sau mỗi giờ
+D. Dùng chung một tài khoản
+Đáp án: A
+Câu 10. Công cụ nào giúp phát hiện một tệp đã bị thay đổi?
+A. Nén tệp
+B. So sánh giá trị băm
+C. Đổi tên tệp
+D. Chia nhỏ tệp
+Đáp án: B
+Câu 11. Chèn chỉ dẫn vào tài liệu mà mô hình ngôn ngữ đọc được gọi là gì?
+A. Overfitting
+B. Phishing
+C. Prompt injection
+D. Fine-tuning
+Đáp án: C

@@ -1,0 +1,83 @@
+Chương 1. Học máy là gì
+Học có giám sát dùng dữ liệu đã gán nhãn để học cách dự đoán nhãn, gồm phân loại và hồi quy.
+Học không giám sát tìm cấu trúc trong dữ liệu không có nhãn, ví dụ phân cụm bằng K-means.
+Học tăng cường: tác tử học qua thử và sai, dựa trên phần thưởng nhận được từ môi trường.
+---
+Chương 2. Đánh giá mô hình
+Dữ liệu thường được chia thành tập huấn luyện, tập kiểm định và tập kiểm tra. Tập kiểm tra chỉ dùng một lần ở cuối để đo kết quả thật.
+Overfitting (quá khớp) là khi mô hình rất tốt trên tập huấn luyện nhưng kém trên dữ liệu mới. Cách giảm: thêm dữ liệu, chính quy hoá, dừng sớm.
+Precision là tỉ lệ dự đoán dương tính đúng: TP / (TP + FP). Recall là tỉ lệ ca dương tính được tìm ra: TP / (TP + FN).
+F1 là trung bình điều hoà của precision và recall: F1 = 2PR / (P + R).
+---
+Chương 3. Mạng nơ-ron và mô hình ngôn ngữ
+Mạng nơ-ron học bằng lan truyền ngược: tính đạo hàm của hàm mất mát theo từng trọng số rồi cập nhật bằng hạ gradient.
+Kiến trúc Transformer dùng cơ chế tự chú ý (self-attention) để mỗi từ tham khảo các từ khác trong câu.
+RAG (sinh văn bản có truy hồi) tìm các đoạn tài liệu liên quan trước, rồi đưa cho mô hình ngôn ngữ để trả lời dựa trên các đoạn đó. Nhờ vậy câu trả lời có nguồn để kiểm tra.
+---
+Câu hỏi ôn tập
+Câu 1. Phân loại thư rác từ các thư đã gán nhãn thuộc loại học nào?
+A. Học có giám sát
+B. Học không giám sát
+C. Học tăng cường
+D. Phân cụm
+Đáp án: A
+Câu 2. K-means là thuật toán dùng để làm gì?
+A. Hồi quy tuyến tính
+B. Phân cụm dữ liệu
+C. Dịch máy
+D. Nén ảnh không mất mát
+Đáp án: B
+Câu 3. Tập dữ liệu nào chỉ nên dùng một lần ở cuối để đo kết quả thật?
+A. Tập huấn luyện
+B. Tập kiểm định
+C. Tập kiểm tra
+D. Tập tăng cường
+Đáp án: C
+Câu 4. Mô hình tốt trên tập huấn luyện nhưng kém trên dữ liệu mới là dấu hiệu của điều gì?
+A. Thiếu bộ nhớ
+B. Sai đơn vị đo
+C. Mất kết nối
+D. Overfitting
+Đáp án: D
+Câu 5. Công thức nào là precision?
+A. TP / (TP + FP)
+B. TP / (TP + FN)
+C. TN / (TN + FP)
+D. FP / (FP + TN)
+Đáp án: A
+Câu 6. Recall cho biết điều gì?
+A. Thời gian huấn luyện
+B. Tỉ lệ ca dương tính được tìm ra
+C. Số lớp của mạng nơ-ron
+D. Kích thước tập dữ liệu
+Đáp án: B
+Câu 7. Thuật toán nào tính đạo hàm của hàm mất mát theo từng trọng số?
+A. Phân cụm
+B. Tìm kiếm nhị phân
+C. Lan truyền ngược
+D. Sắp xếp nhanh
+Đáp án: C
+Câu 8. Cơ chế trung tâm của kiến trúc Transformer là gì?
+A. Tích chập
+B. Cây quyết định
+C. Bộ nhớ đệm
+D. Tự chú ý
+Đáp án: D
+Câu 9. Bước đầu tiên của RAG là gì?
+A. Tìm các đoạn tài liệu liên quan
+B. Huấn luyện lại mô hình
+C. Xoá lịch sử trò chuyện
+D. Dịch câu hỏi sang mã máy
+Đáp án: A
+Câu 10. Tác tử học từ phần thưởng của môi trường thuộc loại học nào?
+A. Học có giám sát
+B. Học tăng cường
+C. Học không giám sát
+D. Học thuộc lòng
+Đáp án: B
+Câu 11. Cách nào giúp giảm overfitting?
+A. Bỏ tập kiểm tra
+B. Tăng số tham số
+C. Thêm dữ liệu huấn luyện
+D. Huấn luyện lâu hơn nữa
+Đáp án: C

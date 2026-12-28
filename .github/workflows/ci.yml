@@ -1,0 +1,26 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt
+      # sample documents with made-up vectors: these tests need no Ollama and no GPU
+      - run: python scripts/make_sample.py --no-ai
+      - run: python scripts/test_calc_rules.py
+      - run: python scripts/test_compose_rules.py
+      - run: python scripts/test_tach_cau.py
+      - run: python scripts/test_dung_chung.py
+      - run: python scripts/test_thong_ke.py
