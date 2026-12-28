@@ -19,8 +19,8 @@ jobs:
       - run: python -m pip install -r requirements.txt
       # sample documents with made-up vectors: these tests need no Ollama and no GPU
       - run: python scripts/make_sample.py --no-ai
-      - run: python scripts/test_calc_rules.py
+      - run: python scripts/test_calculator.py
       - run: python scripts/test_compose_rules.py
-      - run: python scripts/test_tach_cau.py
-      - run: python scripts/test_dung_chung.py
-      - run: python scripts/test_thong_ke.py
+      - run: python scripts/test_split.py
+      - run: python scripts/test_shared_answers.py
+      - run: python scripts/test_stats.py

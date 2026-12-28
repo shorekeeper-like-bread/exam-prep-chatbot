@@ -127,6 +127,8 @@ class Calc:
             return fits([self.ev(n.elt, {**env, g.target.id: x}) for x in self.ev(g.iter, env)])
         if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in FN and not n.keywords:
             return fits(FN[n.func.id](*(self.ev(a, env) for a in n.args)))
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and callable(env.get(n.func.id)) and len(n.args) == 1 and not n.keywords:  # a lambda from an earlier line
+            return fits(env[n.func.id](self.ev(n.args[0], env)))
         raise ValueError("unsupported operation")
 
 

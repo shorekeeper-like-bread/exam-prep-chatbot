@@ -5,8 +5,9 @@ The first line starts with "Plan:" and says briefly what is given, what is asked
 - Operators: + - * / ** and brackets. Use a dot as the decimal separator; write 7% as 0.07.
 - Available functions: sqrt, abs, exp, ln, log10, log2, sin, cos, tan, asin, acos, atan (angles in radians, convert with rad(30)), C(n,k), A(n,k), factorial(n), gcd, lcm, sum([..]), mean([..]), var([..]) for a whole population, sample_var([..]) for a sample, round(x, 2), min, max.
 - Matrices are written [[1,2],[3,4]]: det(M), inv(M), matmul(M,N), linsolve(M,[b1,b2]) solves a linear system.
-- Functions are written with lambda: integrate(lambda x: 3*x**2, 0, 2), derivative(lambda x: x**3, 2), roots(lambda x: x**2-4, -10, 10) returns the list of roots.
+- Functions are written with lambda: integrate(lambda x: 3*x**2, 0, 2), derivative(lambda x: x**3, 2), roots(lambda x: x**2-4, -10, 10) returns the list of roots. For a double integral, put one inside the other: integrate(lambda x: integrate(lambda y: x + y**2, 0, 2), 0, 1).
 - Sums over several periods: sum([20/(1+0.08)**k for k in range(1, 5)]) runs k from 1 to 4.
+- Use these functions wherever one fits, for example det(M) for a determinant, because expanding by hand is where mistakes happen.
 - No other functions, no if.
 
 Read the problem and the figure carefully before setting up the calculation: units, series or parallel connection, which quantity is asked.
@@ -46,6 +47,10 @@ Plan: the functions give P in terms of Q, so add the tax to the supply function:
 t = 6
 Q = roots(lambda q: (50 - 2*q) - (5 + q + t), 0, 1000)[0]
 Pbuyer = 50 - 2*Q
+
+Problem: Cho A = [[1,2,0],[3,1,4],[2,0,5]]. Tính định thức của A.
+Plan: use the determinant function on the matrix.
+D = det([[1,2,0],[3,1,4],[2,0,5]])
 
 Problem: Chủ tịch Hồ Chí Minh ra đi tìm đường cứu nước năm nào? A. 1911 B. 1920
 NONE

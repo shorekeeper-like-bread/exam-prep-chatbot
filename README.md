@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/shorekeeper-like-bread/exam-prep-chatbot/actions/workflows/ci.yml/badge.svg)](https://github.com/shorekeeper-like-bread/exam-prep-chatbot/actions/workflows/ci.yml)
 
-A web chatbot that answers students' questions from their own university exam outlines. The AI runs on one Windows PC through [Ollama](https://ollama.com), so questions are not sent to a cloud AI service. The interface and the documents are in Vietnamese.
+A web chatbot that answers students' questions from their own university exam outlines. The AI runs on one Windows PC through [Ollama](https://ollama.com), so questions are not sent to a cloud AI service. The interface is in English and Vietnamese, with a button to switch. The course documents, and the quizzes and outlines made from them, are in Vietnamese.
 
 ## What it does
 
@@ -20,7 +20,7 @@ Measured in December 2026 on an RTX 5050 Laptop GPU (8 GB) with `qwen3.5:9b`, us
 
 | Test | Result |
 |---|---|
-| Behaviour set (academic, refusal, attack requests) | 25 of 26 |
+| Behaviour set (academic, refusal, attack requests) | 26 of 26 |
 | Calculation problems | 24 of 24 |
 | Multiple-choice questions in photos, key in the documents | 18 of 18 |
 | Multiple-choice questions without a key, 508 questions | 350 correct (69%) |
@@ -64,15 +64,15 @@ Delete `data\` first if you tried the sample. Put `vie.traineddata` and `eng.tra
 .venv\Scripts\python.exe scripts\download_docs.py
 .venv\Scripts\python.exe scripts\extract.py
 .venv\Scripts\python.exe scripts\build_index.py
-.venv\Scripts\python.exe scripts\build_de_cuong.py
+.venv\Scripts\python.exe scripts\build_study_sets.py
 .venv\Scripts\python.exe -m app.accent
 ```
 
 ## Run
 
-Double-click `CHAY-CHATBOT.bat`, wait about 15 seconds, then open http://localhost:8000. Settings are in `config.json`; set `access_code` to require a code.
+Double-click `START-CHATBOT.bat`, wait about 15 seconds, then open http://localhost:8000. Settings are in `config.json`; set `access_code` to require a code.
 
-`MO-LINK-THU.bat` opens a temporary Internet link. It needs `cloudflared.exe` from Cloudflare in `tools\`.
+`OPEN-TEMP-LINK.bat` opens a temporary Internet link. It needs `cloudflared.exe` from Cloudflare in `tools\`.
 
 ## Tests
 
@@ -89,8 +89,11 @@ CI runs the tests that need no AI, on the sample documents: the safe calculator,
 | `app/sheet.py` | Splits photos and pasted text into questions |
 | `app/calc.py` | Safe calculator |
 | `app/accent.py` | Restores Vietnamese accents in text typed without them |
+| `app/i18n.py`, `app/static/i18n.js` | Vietnamese text of the interface, for the server and the pages |
+| `app/stats.py` | Usage counts, no questions or user ids stored |
 | `app/prompts/` | Prompts |
-| `app/static/index.html` | The whole page in one file |
+| `app/static/index.html` | The chat page |
+| `app/static/stats.html` | Usage page, opens only on the PC that runs the server |
 | `scripts/` | Data pipeline and tests |
 | `sample/` | Sample documents |
 

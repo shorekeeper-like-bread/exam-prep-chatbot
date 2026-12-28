@@ -59,7 +59,7 @@ BRIEF = re.sub(r"(?m)^2\. .*$", "2. This is one question of a longer exam paper 
 LESSON = re.sub(r"The next two paragraphs are only for multiple-choice questions.*?(?=Questions sent as an image)", "", ANSWER, count=1, flags=re.S)
 assert "ĐÁP ÁN" not in LESSON and len(LESSON) > 2000
 IN_ENGLISH = [("\"**Mở rộng:**\"", "\"**In plain words:**\""), ("Mở rộng paragraph", "\"In plain words\" paragraph"), ("Đề cương hiện có không nói về phần này", "The course documents do not cover this"),
-              ("tài liệu không ghi sẵn đáp án, đây là suy luận", "the documents give no key here, this is my own reasoning"), ("do not write \"Đáp án\"", "do not write \"Answer\""),
+              ("tài liệu không ghi sẵn đáp án, đây là suy luận", "the documents give no key here, this is my own reasoning"), ("do not write \"Đáp án\"", "do not write \"Answer\""), ("\"Đáp án là **C.", "\"The answer is **C."),
               ("write in Vietnamese, call yourself \"mình\" and the student \"bạn\".", "write in English, because this student chose English, even though the documents are in Vietnamese. "
                "Give the Vietnamese name of a key term in brackets the first time, because the exam is in Vietnamese."), ("student's question in Vietnamese", "student's question in English")]
 
@@ -346,11 +346,18 @@ def key_note(found, start=0):
             f" (given by {len(f['files'])} documents)" for i, f in enumerate(found, start + 1)]
     return ("\n\n<key_from_documents>\n" + "\n".join(rows) + "\n</key_from_documents>\n"
             + ("The documents disagree: give each answer with its passage number and advise asking the lecturer." if len(found) > 1
-               else "State exactly this answer, then explain it."))
+               else "Your first sentence names this answer in bold exactly as written above, including its letter if it has one, with the passage number. Then explain it."))
 
 
 def line(**kw):
     return json.dumps(kw, ensure_ascii=False) + "\n"
+
+
+def untag(text):
+    """Remove the internal [computed] mark the model sometimes copies. Returns (ready to show, held back because the mark may be half written)."""
+    text = re.sub(r"\s*\[computed\]", "", text)
+    m = re.search(r"\s*\[[a-z]{0,8}$|\s+$", text)
+    return (text[:m.start()], text[m.start():]) if m else (text, "")
 
 
 async def generate(client, msgs, think=False, lang="vi", **options):
@@ -358,15 +365,19 @@ async def generate(client, msgs, think=False, lang="vi", **options):
     options = {**compose.GPU, "presence_penalty": 0, **options}
     async with client.stream("POST", f"{OLLAMA}/api/chat", json={**body(msgs, stream=True, options=options), "think": think}) as r:
         r.raise_for_status()
-        n, t0 = 0, time.time()
+        n, t0, held = 0, time.time(), ""
         async for ln in r.aiter_lines():
             m = json.loads(ln).get("message", {})
             if m.get("content"):
-                yield m["content"]
+                out, held = untag(held + m["content"])
+                if out:
+                    yield out
             elif m.get("thinking"):
                 n += 1
                 if n % 60 == 1:
                     yield Note(tr(lang, "Thinking it through, this usually takes 1 to 2 minutes, {n} seconds so far…", n=round(time.time() - t0)))
+        if held:
+            yield held
 
 
 async def compute(client, text, image):
@@ -378,7 +389,9 @@ async def compute(client, text, image):
         if script.lstrip().startswith("NONE"):
             return ""
     rows = await run_in_threadpool(run, script)
-    return ("\n\n<computed>\n" + "\n".join(rows) + f"\n</computed>\nThe final answer must match the last line: {rows[-1].split(' = ')[0]} = {rows[-1].split(' = ')[-1]}") if any(not re.fullmatch(r"\w+ = -?[\d.]+", x) for x in rows) or "linsolve" in script else ""
+    asked = re.findall(r"(?m)^\W*(?:\w+\s*,\s*)*(\w+)\W*?=", script)  # when the last line could not be worked out, the line before it is not the answer
+    last = f"The final answer must match the last line: {rows[-1].split(' = ')[0]} = {rows[-1].split(' = ')[-1]}" if rows and asked and rows[-1].startswith(asked[-1] + " = ") else "The last step is missing here, work it out from these numbers."
+    return ("\n\n<computed>\n" + "\n".join(rows) + f"\n</computed>\n{last}") if any(not re.fullmatch(r"\w+ = -?[\d.]+", x) for x in rows) or "linsolve" in script else ""
 
 
 async def choose(client, text, ctx="", sums="", image=None):

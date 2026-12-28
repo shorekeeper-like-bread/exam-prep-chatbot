@@ -31,6 +31,9 @@ for line, want in RIGHT:
     got = run(line)
     check(bool(got) and got[-1].endswith(" = " + want), line, "->", got)
 check(run("P, Q = linsolve([[2, 1], [-4, 1]], [100, 10])") == ["P = 15", "Q = 70"], "two unknowns")
+check(run("f = lambda q: 500 + 2*q**2\nL = 90*20 - f(20)") == ["L = 90*20 - f(20) = 500"], "function from an earlier line")
+t = time.time()
+check(run("f = lambda x: f(x) + f(x)\ny = f(1)\ng = lambda x: x**x**x\nz = g(99)") == [] and time.time() - t < 4, "functions that never end")
 for line in REFUSED:
     t = time.time()
     got = run(line)

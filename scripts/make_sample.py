@@ -1,6 +1,6 @@
-"""Tạo kho tài liệu nhỏ từ sample/ để chạy thử khi chưa có tài liệu riêng: python scripts/make_sample.py
+"""Build a small document set from sample/ to try the app before you have your own documents: python scripts/make_sample.py
 
-Cần Ollama có bge-m3. Thêm --no-ai thì dùng vector giả, chỉ đủ cho các bài kiểm thử không cần AI. Không ghi đè kho đã có.
+Needs Ollama with bge-m3. With --no-ai the vectors are made up, which is enough only for the tests that need no AI. Never overwrites an existing document set.
 """
 import json
 import runpy
@@ -24,7 +24,7 @@ def fake(texts, **_):
 
 
 if (DATA / "sources.json").exists() or (DATA / "chunks.jsonl").exists():
-    sys.exit("Thư mục data đã có tài liệu nên không ghi đè. Muốn dùng bộ mẫu thì chép dự án ra chỗ khác.")
+    sys.exit("data/ already has documents, so nothing was overwritten. To use the sample, copy the project to another folder.")
 DATA.mkdir(exist_ok=True)
 sources, pages = [], []
 for f in sorted((ROOT / "sample").glob("*.txt")):
