@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+graphify-out/
+.claude/
+.env*
+
+# tài liệu của trường và mọi thứ tạo ra từ đó: có bản quyền, nhiều GB, tạo lại bằng scripts/
+data/
+
+# tải riêng, xem README
+tools/
+
+# link đang chạy, có thể kèm mã truy cập
+LINK-*.txt
+
+# ghi chú làm việc trên máy, có đường dẫn và link riêng
+HANDOFF.md
