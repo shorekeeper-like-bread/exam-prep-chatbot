@@ -43,5 +43,5 @@ print("\nTOP FOLDERS")
 for k, v in Counter(f["path"].split("/")[0] for f in files).most_common(): print(v, k)
 kw = re.compile(r"đề cương|de cuong|decuong|cuối kỳ|cuối kì|cuoi ky|ôn tập|on tap|ôn thi", re.I)
 hit = [f["path"] for f in files if kw.search(__import__("unicodedata").normalize("NFC", f["path"]))]
-print("\nMATCH de cuong/cuoi ky/on tap:", len(hit)); print("\n".join(hit[:150]))
+print("\nMATCH study guides/finals/exam prep:", len(hit)); print("\n".join(hit[:150]))
 print("\nERR", errors[:5]); print("LEFT", left[:10])

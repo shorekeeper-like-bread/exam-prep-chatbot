@@ -1,4 +1,4 @@
-"""Chia data/pages.jsonl thành đoạn rồi tạo chỉ mục: data/chunks.jsonl + data/vectors.npy."""
+"""Split data/pages.jsonl into chunks and build the index: data/chunks.jsonl + data/vectors.npy."""
 import hashlib
 import json
 import os
@@ -19,13 +19,13 @@ from app.rag import OLLAMA, Index, embed  # noqa: E402
 from subjects import subject_of  # noqa: E402
 
 MAX, MIN_Q = 1000, 0.7
-PILOT = {"Pháp luật hàng không", "An toàn hàng không", "Tổng quan hàng không dân dụng"}  # các môn có tên đặt tay trong titles.json
-# chỗ nên cắt: đầu câu hỏi, đầu mục, đầu điều khoản
+PILOT = {"Pháp luật hàng không", "An toàn hàng không", "Tổng quan hàng không dân dụng"}  # subjects with hand-written titles in titles.json
+# preferred split points: start of a question, section, or article
 HEAD = re.compile(r"^\s*(câu\s*\d+|\d{1,3}\s*[.)/:]|điều\s+\d+|chương\s+\w+|[IVX]+\s*[.)/]|\d+(\.\d+)+)", re.I)
 
 
 def split_units(pages):
-    """Gom các dòng thành khối: một câu trắc nghiệm kèm phương án, hoặc một mục."""
+    """Group lines into units: one multiple-choice question with its options, or one section."""
     unit, start = [], None
     for p in pages:
         for ln in p["text"].splitlines():
@@ -57,16 +57,16 @@ def chunks_of(pages):
 
 
 def embed_all(texts):
-    """Tính vector, chỉ tính cho đoạn mới hoặc đã đổi; lưu dần để dừng giữa chừng không mất công."""
+    """Embed texts, computing only new or changed ones; save incrementally so an interrupted run keeps progress."""
     keys = [hashlib.md5(t.encode()).hexdigest() for t in texts]
     kf, vf = ROOT / "data/vector_keys.npy", ROOT / "data/vector_cache.npy"
     old_keys, old = (list(np.load(kf)), np.load(vf)) if kf.exists() else ([], np.zeros((0, 1024), np.float32))
     have = {k: i for i, k in enumerate(old_keys)}
     todo = [i for k, i in {k: i for i, k in enumerate(keys) if k not in have}.items()]
-    todo.sort(key=lambda i: len(texts[i]))  # gom đoạn dài bằng nhau cho nhanh
-    print(f"cần tính {len(todo)} vector", flush=True)
+    todo.sort(key=lambda i: len(texts[i]))  # batch similar lengths for speed
+    print(f"embedding {len(todo)} vectors", flush=True)
     if len(todo) > 100:
-        # nhường VRAM cho bước này; model trả lời tự nạp lại khi có câu hỏi
+        # free VRAM for this step; the chat model reloads on the next question
         model = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))["model"]
         httpx.post(f"{OLLAMA}/api/generate", json={"model": model, "keep_alive": 0}, timeout=30)
     new_k, new_v, t0 = [], [], time.time()
@@ -75,7 +75,7 @@ def embed_all(texts):
         np.save(kf, np.array(old_keys + new_k))
         np.save(vf, np.vstack([old] + new_v))
 
-    # Ollama mặc định xử lý từng đoạn một; đặt EMBED_URL trỏ tới một Ollama phụ có OLLAMA_NUM_PARALLEL=16 thì nhanh hơn
+    # Ollama embeds one batch at a time by default; set EMBED_URL to a secondary Ollama with OLLAMA_NUM_PARALLEL=16 for speed
     url = os.environ.get("EMBED_URL")
     parts = [todo[i:i + 64] for i in range(0, len(todo), 64)]
     with ThreadPoolExecutor(3 if url else 1) as ex:
@@ -83,7 +83,7 @@ def embed_all(texts):
             new_v.append(v)
             new_k += [keys[j] for j in part]
             if n % 50 == 0:
-                print(f"  {n * 64}/{len(todo)} {time.time() - t0:.0f} giây", flush=True)
+                print(f"  {n * 64}/{len(todo)} {time.time() - t0:.0f}s", flush=True)
             if n % 200 == 0:
                 save()
     if todo:
@@ -97,7 +97,7 @@ if __name__ == "__main__":
     t0 = time.time()
     src = {s["file"]: s for s in json.loads((ROOT / "data/sources.json").read_text(encoding="utf-8"))}
     titles = json.loads((ROOT / "data/titles.json").read_text(encoding="utf-8"))
-    # file giống hệt nhau nằm ở nhiều môn: chỉ giữ một bản nhưng tìm được từ mọi môn
+    # identical files in multiple subjects: keep one copy searchable from all of them
     subjects = {f: [subject_of(s["path"])] for f, s in src.items()}
     for f, main in json.loads((ROOT / "data/duplicates.json").read_text(encoding="utf-8")).items():
         if subjects[f][0] not in subjects[main]:
@@ -120,14 +120,14 @@ if __name__ == "__main__":
                 if len(text) >= 60 and sign not in seen:
                     seen.add(sign)
                     chunks.append({**base, "page": a, "page_end": b, "ocr": a in ocr_pages, "text": text})
-    print(f"{len(chunks)} đoạn từ {pages_n} trang, {len(quiz)} câu trắc nghiệm có đáp án", flush=True)
-    if "--khao-sat" in sys.argv:
+    print(f"{len(chunks)} chunks from {pages_n} pages, {len(quiz)} quiz questions with answers", flush=True)
+    if "--dry-run" in sys.argv:
         sys.exit()
     vec = embed_all([f"{c['subject']} - {c['title']}\n{c['text']}" for c in chunks])
-    # ghi tất cả ở cuối để bản đang chạy không gặp dữ liệu dở dang
+    # write all outputs at the end so a running server never sees partial data
     np.save(ROOT / "data/vectors.npy", vec)
     Index.build_text(chunks)
     (ROOT / "data/quiz.json").write_text(json.dumps(quiz, ensure_ascii=False), encoding="utf-8")
     with open(ROOT / "data/chunks.jsonl", "w", encoding="utf-8") as f:
         f.writelines(json.dumps(c, ensure_ascii=False) + "\n" for c in chunks)
-    print(f"XONG {time.time() - t0:.0f} giây, {len({x for c in chunks for x in c['subjects']})} môn")
+    print(f"DONE {time.time() - t0:.0f}s, {len({x for c in chunks for x in c['subjects']})} subjects")

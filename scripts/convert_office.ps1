@@ -1,4 +1,4 @@
-# Chuyển file .doc/.ppt đời cũ (đuôi .ole trong data/raw) sang PDF bằng Word và PowerPoint có sẵn. Macro bị tắt, file mở ở chế độ chỉ đọc.
+﻿# Convert legacy .doc/.ppt files (.ole in data/raw) to PDF using installed Word and PowerPoint. Macros disabled, opened read-only.
 $root = Split-Path $PSScriptRoot
 $files = Get-ChildItem -LiteralPath "$root\data\raw" -Recurse -File -Filter *.ole
 $tmp = New-Item -ItemType Directory -Force (Join-Path $env:TEMP ("ole_" + [guid]::NewGuid().ToString("N")))
@@ -15,8 +15,8 @@ foreach ($f in $files) {
     if ($isPpt) { $d = $ppt.Presentations.Open($src, -1, 0, 0); $d.SaveAs($out, 32); $d.Close() }
     else { $d = $word.Documents.Open($src, $false, $true, $false, "x"); $d.ExportAsFixedFormat($out, 17); $d.Close(0) }
     Move-Item -LiteralPath $out $pdf; $ok++
-  } catch { "LỖI $($f.Name): $($_.Exception.Message)" }
+  } catch { "ERROR $($f.Name): $($_.Exception.Message)" }
 }
 $word.Quit(0); $ppt.Quit()
 Remove-Item -LiteralPath $tmp -Recurse -Force
-"chuyển được $ok/$($files.Count)"
+"converted $ok/$($files.Count)"

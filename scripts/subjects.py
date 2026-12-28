@@ -1,9 +1,9 @@
-"""Đổi tên thư mục trên Drive thành tên môn dễ đọc, gom các thư mục cùng môn."""
+"""Map Drive folder names to readable subject names and merge duplicate folders."""
 import re
 import unicodedata
 
 NAMES = {
-    # Học viện Hàng không
+    # Aviation Academy
     "PLHK": "Pháp luật hàng không", "Pháp Luật HK": "Pháp luật hàng không",
     "Hàng Không Dân Dụng": "Tổng quan hàng không dân dụng", "Bảo Hiểm HK": "Bảo hiểm hàng không",
     "Cơ Sở Điều Khiển Tự Động": "Cơ sở điều khiển tự động", "CS ĐK Tự Động": "Cơ sở điều khiển tự động",
@@ -16,16 +16,16 @@ NAMES = {
     "Kĩ Thuật Điện Tử": "Kỹ thuật điện tử", "Marketting hàng không": "Marketing hàng không",
     "Nghiên Cứu Khoa Học": "Phương pháp nghiên cứu khoa học",
     "PP Nghiên Cứu Khoa Học": "Phương pháp nghiên cứu khoa học",
-    # Toán, lý, hoá, kỹ thuật
+    # Math, physics, chemistry, engineering
     "Toán CC 2": "Toán cao cấp 2", "Toán Cao Cấp C2": "Toán cao cấp 2", "Toán CC C1": "Toán cao cấp 1",
     "toán cao cấp A1": "Toán cao cấp 1", "Toán PTR SAI PHÂN": "Phương trình sai phân",
     "Toán rời rạc": "Toán rời rạc", "Cấu Trúc Rời Rạc": "Toán rời rạc", "Đại Số - TT": "Đại số tuyến tính",
     "Xác Suất Thông Kê": "Xác suất thống kê", "Lý ĐC": "Vật lý đại cương", "Kĩ thuật số": "Kỹ thuật số",
     "Điện Tử Số": "Kỹ thuật số", "TLHDC": "Tâm lý học đại cương", "VHDGVN": "Văn học Việt Nam và văn học dân gian",
-    # Tin học
+    # Computer science
     "HQTCSDL": "Hệ quản trị cơ sở dữ liệu", "PyThon": "Lập trình Python", "Lập Trình SCRATCH": "Lập trình Scratch",
     "Tin 1": "Tin học cơ bản",
-    # Luật, chính trị
+    # Law, politics
     "LLNN VÀ PL": "Lý luận nhà nước và pháp luật", "Lý luận nhà nước pháp luật": "Lý luận nhà nước và pháp luật",
     "Lý Luận Chung Về Nhà Nước": "Lý luận nhà nước và pháp luật", "Luật KDBDS": "Luật kinh doanh bất động sản",
     "Luật TMQT": "Luật thương mại quốc tế", "PLDC": "Pháp luật đại cương", "PLVNDC": "Pháp luật đại cương",
@@ -34,7 +34,7 @@ NAMES = {
     "Tư Tưởng Hồ Chí Minh": "Tư tưởng Hồ Chí Minh", "Xã hội học PL": "Xã hội học pháp luật",
     "QPAN": "Giáo dục quốc phòng và an ninh", "GDQPAN": "Giáo dục quốc phòng và an ninh",
     "Công Tác QPAN": "Giáo dục quốc phòng và an ninh", "GDH": "Giáo dục học", "Đại Cương Công Đoàn": "Đại cương công đoàn",
-    # Kinh tế, quản trị
+    # Economics, management
     "KTQT": "Kinh tế quốc tế", "GD TM Quốc Tế": "Giao dịch thương mại quốc tế",
     "Kinh Tế Học ĐC": "Kinh tế học đại cương", "Kinh Tế Học": "Kinh tế học đại cương",
     "Vi Mô - VIMARU": "Kinh tế vi mô", "Kinh Tế Vi Mô": "Kinh tế vi mô", "Kinh Tế Vĩ Mô": "Kinh tế vĩ mô",
@@ -51,7 +51,7 @@ NAMES = {
     "Nghiệp vụ hướng dẫn du lịch (TOU364)": "Nghiệp vụ hướng dẫn du lịch", "Đạo Đức NN": "Đạo đức nghề nghiệp",
     "Kĩ Năng Giao Tiếp": "Kỹ năng giao tiếp", "Kĩ Năng Soạn Thảo Hợp Đồng": "Kỹ năng soạn thảo hợp đồng",
     "Fiata": "Fiata (giao nhận vận tải)", "Asean": "ASEAN",
-    # Ngoại ngữ, xã hội
+    # Languages, social sciences
     "TA": "Kinh tế học (tài liệu tiếng Anh)", "Tiếng anh 4": "Tiếng Anh", "TA Thương Mại": "Tiếng Anh thương mại",
     "Tiếng anh chuyên ngành quản trị kinh doanh": "Tiếng Anh chuyên ngành quản trị kinh doanh",
     "Cơ sở văn hóa": "Cơ sở văn hóa Việt Nam", "Văn Hiến Việt Nam": "Văn hiến Việt Nam",
@@ -68,7 +68,7 @@ def subject_of(drive_path):
 
 
 def file_title(drive_path):
-    """Tên file dễ đọc: bỏ đuôi, bỏ phần rác của trang tải tài liệu."""
+    """Readable file title: strip extension and download-site clutter."""
     t = unicodedata.normalize("NFC", drive_path.split("/")[-1]).strip()
     t = re.sub(r"\.(pdf|docx?|pptx?|png|jpe?g|xlsx?)$", "", t, flags=re.I)
     t = re.sub(r"^\[?studocu\.com\]?\s*-\s*|^bản sao của\s+", "", t, flags=re.I)

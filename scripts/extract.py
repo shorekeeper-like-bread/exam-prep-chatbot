@@ -1,9 +1,9 @@
-"""Trích chữ từng trang của các file trong data/sources.json -> data/pages.jsonl.
+"""Extract text per page from files in data/sources.json -> data/pages.jsonl.
 
---khao-sat: chỉ đếm số trang và số trang cần OCR.
+--dry-run: only count pages and pages needing OCR.
 
-Trang không có chữ hoặc chữ bị lỗi font thì OCR bằng Tesseract có sẵn trong PyMuPDF.
-Kết quả OCR được lưu ở data/ocr_cache nên chạy lại rất nhanh.
+Pages with no text or garbled fonts are OCR'd with Tesseract bundled in PyMuPDF.
+OCR results are cached in data/ocr_cache so re-runs are fast.
 """
 import hashlib
 import json
@@ -25,8 +25,8 @@ pymupdf.TOOLS.mupdf_display_errors(False)
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "data/ocr_cache"
 TEXT = ROOT / "data/text_cache"
-MAX_PAGES = 1500  # chặn file bất thường; sách dài nhất hiện có 1.131 trang
-STOP_TONES = {"\u0301", "\u0323"}  # sắc, nặng
+MAX_PAGES = 1500  # block abnormal files; the longest book currently has 1,131 pages
+STOP_TONES = {"\u0301", "\u0323"}  # acute and underdot tones
 SYL = re.compile(
     r"^(ngh|ng|nh|ch|gh|gi|kh|ph|qu|th|tr|[bcdđghklmnpqrstvx])?"
     r"([aăâeêioôơuưy]{1,3})(ng|nh|ch|[cmnpt])?$"
@@ -34,7 +34,7 @@ SYL = re.compile(
 
 
 def is_syllable(w):
-    """Đúng cấu trúc âm tiết tiếng Việt, kể cả luật: kết thúc c/ch/p/t phải mang dấu sắc hoặc nặng."""
+    """Valid Vietnamese syllable structure, including the rule that endings c/ch/p/t must take an acute or underdot tone."""
     d = unicodedata.normalize("NFD", w.lower())
     tones = [c for c in d if c in "\u0300\u0301\u0303\u0309\u0323"]
     if len(tones) > 1:
@@ -47,7 +47,7 @@ def is_syllable(w):
 
 
 def unglue(text):
-    """OCR hay mất dấu cách sau nguyên âm có dấu: 'sốliệu' -> 'số liệu'."""
+    """OCR often drops spaces after accented vowels: 'sốliệu' -> 'số liệu'."""
     def fix(m):
         w = m[0]
         if is_syllable(w):
@@ -62,7 +62,7 @@ def unglue(text):
 
 
 def quality(text):
-    """Tỉ lệ từ có dấu hợp lệ; chữ lỗi font sẽ thấp."""
+    """Fraction of valid accented words; garbled-font text scores low."""
     marked = [w for w in re.findall(r"[^\W\d_]+", text) if any(ord(c) > 127 for c in w)]
     if len(marked) < 8:
         return None
@@ -70,13 +70,13 @@ def quality(text):
 
 
 def broken(text):
-    """Chữ vỡ ('qu c t ch') hoặc mất dấu thanh ('CAC CHÂT KICH THICH') dù vẫn copy được."""
+    """Split characters ('qu c t ch') or stripped tone marks ('CAC CHÂT KICH THICH') even though text is copyable."""
     ws = re.findall(r"[^\W\d_]+", text)
     if len(ws) < 25:
         return False
     marked = [w for w in ws if any(ord(c) > 127 for c in w)]
     if len(marked) < 0.12 * len(ws):
-        return False  # trang tiếng Anh
+        return False  # English page
     single = sum(len(w) == 1 and w.lower() not in "abcdoyàáảạýỷ" for w in ws) / len(ws)
     toned = sum(any(c in unicodedata.normalize("NFD", w) for c in "\u0300\u0301\u0303\u0309\u0323") for w in ws) / len(ws)
     return single > 0.05 or toned < 0.22
@@ -92,7 +92,7 @@ def clean(text):
     for ln in text.splitlines():
         ln = re.sub(r"[ \t]+", " ", re.sub(r"[.\-_…]{5,}", " … ", ln)).strip()
         if re.search(r"\w", ln) and not JUNK.search(ln):
-            # nhãn đứng riêng một dòng ("A." hoặc "120.") thì nối với nội dung ngay sau nó
+            # join standalone option/question labels ("A." or "120.") with the following line
             if out and LABEL.match(out[-1]) and not LABEL.match(ln):
                 out[-1] += " " + ln
             else:
@@ -101,7 +101,7 @@ def clean(text):
 
 
 def drop_noise(text):
-    """Bỏ các dòng rác do OCR đọc nhầm hình vẽ, khung bảng."""
+    """Drop garbage lines from OCR misreading figures or table borders."""
     keep = []
     for ln in text.splitlines():
         ws = re.findall(r"[^\W_]+", ln)
@@ -115,7 +115,7 @@ OPTION = re.compile(r"^\s*([A-Da-d])\s*[.)]")
 
 
 def line_style(line, rects, skip):
-    """Kiểu trình bày của nội dung phương án, bỏ qua `skip` ký tự đầu là nhãn 'A.'."""
+    """Formatting style of an option's text, skipping the leading `skip` label chars like 'A.'."""
     r = pymupdf.Rect(line["bbox"])
     if any(r.intersects(q) and abs(r & q) > 0.4 * abs(r) for q in rects):
         return "highlight"
@@ -128,7 +128,7 @@ def line_style(line, rects, skip):
 
 
 def styled_lines(page):
-    """[(dòng chữ, chữ cái phương án hoặc None, kiểu)]; nhãn đứng riêng thì lấy kiểu của dòng kế tiếp."""
+    """[(line text, option letter or None, style)]; standalone labels inherit the next line's style."""
     rects = [g["rect"] for g in page.get_drawings()
              if g.get("fill") and g["fill"] not in ((1, 1, 1), (0, 0, 0)) and 6 < g["rect"].height < 40]
     lines = [ln for b in page.get_text("dict")["blocks"] for ln in b.get("lines", [])]
@@ -147,9 +147,9 @@ def styled_lines(page):
 
 
 def find_answers(doc):
-    """Tìm phương án được đánh dấu: {(trang, dòng)}.
+    """Find marked answer options: {(page, line)}.
 
-    Chỉ tin một kiểu đánh dấu khi ít nhất 80% số câu có đúng một phương án mang kiểu đó.
+    Only trust a style when at least 80% of questions have exactly one option with that style.
     """
     groups = []
     for pno, page in enumerate(doc):
@@ -178,14 +178,14 @@ def open_doc(path):
 
 
 def has_ink(page):
-    """Trang ít chữ nhưng nhìn thấy nội dung. Dựng ảnh nhỏ để xem, vì có bản quét nhúng ảnh theo kiểu get_images không liệt kê."""
+    """Page with little text but visible content. Render a thumbnail because some scans embed images that get_images omits."""
     px = page.get_pixmap(dpi=36, colorspace=pymupdf.csGRAY)
     low = sum(b < 160 for b in px.samples)
     return low > 0.004 * len(px.samples)
 
 
 def read_file(path):
-    """Bước 1: lấy chữ có sẵn của cả file, đánh dấu trang cần OCR. Kết quả lưu theo mã băm của file."""
+    """Step 1: extract embedded text for a file and flag pages needing OCR. Cached by file hash."""
     h = hashlib.md5(path.read_bytes()).hexdigest()[:12]
     f = TEXT / f"{h}.json"
     if f.exists():
@@ -193,9 +193,9 @@ def read_file(path):
     try:
         d = open_doc(path)
         if d.needs_pass:
-            return path, {"hash": h, "error": "có mật khẩu", "pages": []}
+            return path, {"hash": h, "error": "password protected", "pages": []}
         if len(d) > MAX_PAGES:
-            return path, {"hash": h, "error": f"sách dài {len(d)} trang", "pages": []}
+            return path, {"hash": h, "error": f"book too long ({len(d)} pages)", "pages": []}
         raw = [p.get_text() for p in d]
         style, answers, n = None, set(), 0
         if sum(bool(OPTION.match(ln)) for t in raw for ln in t.splitlines()) >= 12:
@@ -214,11 +214,11 @@ def read_file(path):
 
 
 def ocr_page(job):
-    """Bước 2: OCR một trang, kết quả thô lưu ở data/ocr_cache."""
+    """Step 2: OCR one page and cache raw text in data/ocr_cache."""
     path, h, n = job
     try:
         page = open_doc(path)[n - 1]
-        # trang quá khổ (áp phích, ảnh chụp lớn) thì giảm độ phân giải để không tốn bộ nhớ
+        # lower DPI on oversized pages (posters, large photos) to limit memory use
         dpi = min(200, int(200 * 1700 / max(1700, max(page.rect.width, page.rect.height) * 200 / 72 / 1.4)))
         tp = page.get_textpage_ocr(language="vie+eng", dpi=max(72, dpi), full=True, tessdata=str(ROOT / "data/tessdata_fast"))
         t = page.get_text(textpage=tp)
@@ -228,14 +228,14 @@ def ocr_page(job):
 
 
 def low_priority():
-    """Nhường CPU cho chatbot đang phục vụ người dùng."""
+    """Yield CPU to the running chatbot serving users."""
     if os.name == "nt":
         import ctypes
         ctypes.windll.kernel32.SetPriorityClass(ctypes.windll.kernel32.GetCurrentProcess(), 0x4000)
 
 
 def run_all(fn, jobs, label, workers, on_crash):
-    """Chạy song song; nếu một tiến trình chết vì file hỏng thì chạy lại riêng từng việc còn thiếu."""
+    """Run in parallel; if a worker crashes on a corrupt file, retry remaining jobs individually."""
     out, t0, left = {}, time.time(), list(jobs)
     with ProcessPoolExecutor(workers, initializer=low_priority) as ex:
         fs = {ex.submit(fn, j): j for j in jobs}
@@ -243,9 +243,9 @@ def run_all(fn, jobs, label, workers, on_crash):
             for i, f in enumerate(as_completed(fs), 1):
                 out[fs[f]] = f.result()
                 if i % 500 == 0:
-                    print(f"{label} {i}/{len(jobs)} {time.time() - t0:.0f} giây", flush=True)
+                    print(f"{label} {i}/{len(jobs)} {time.time() - t0:.0f}s", flush=True)
         except BrokenProcessPool:
-            print(label, "có tiến trình chết, chạy lại phần còn thiếu", flush=True)
+            print(label, "worker crashed, retrying remaining jobs", flush=True)
     for j in left:
         if j not in out:
             try:
@@ -253,12 +253,12 @@ def run_all(fn, jobs, label, workers, on_crash):
                     out[j] = ex.submit(fn, j).result(timeout=120)
             except Exception as e:
                 out[j] = on_crash(j, e)
-    print(f"{label} xong {len(out)} việc, {time.time() - t0:.0f} giây", flush=True)
+    print(f"{label} done {len(out)} jobs, {time.time() - t0:.0f}s", flush=True)
     return out
 
 
 def finish(path, info):
-    """Bước 3: ghép kết quả OCR, bỏ tiêu đề và chân trang lặp lại."""
+    """Step 3: merge OCR results and strip repeated headers/footers."""
     rows = []
     for p in info["pages"]:
         text, method, q = p["text"], "text", p["quality"]
@@ -286,7 +286,7 @@ if __name__ == "__main__":
     paths = [ROOT / s["file"] for s in json.loads((ROOT / "data/sources.json").read_text(encoding="utf-8"))]
     paths = [p for p in paths if p.suffix in (".pdf", ".png", ".jpg", ".docx", ".pptx") and p.exists()]
     workers = max(2, (os.cpu_count() or 4) // 2)
-    info = run_all(read_file, paths, "đọc chữ", workers, lambda j, e: (j, {"hash": "", "error": f"hỏng {type(e).__name__}", "pages": []}))
+    info = run_all(read_file, paths, "extract", workers, lambda j, e: (j, {"hash": "", "error": f"corrupt {type(e).__name__}", "pages": []}))
     seen, dup, docs = {}, {}, []
     for p in paths:
         d = info[p][1]
@@ -297,9 +297,9 @@ if __name__ == "__main__":
         docs.append((p, d))
     jobs = [(p, d["hash"], x["page"]) for p, d in docs for x in d["pages"]
             if x["ocr"] and not (CACHE / f"{d['hash']}_{x['page'] - 1}.txt").exists()]
-    print(f"file {len(docs)} (trùng {len(dup)}), trang {sum(len(d['pages']) for _, d in docs)}, cần OCR {len(jobs)}")
-    print("bỏ qua:", Counter(re.sub(r"\d+", "#", d["error"]) for _, d in docs if d.get("error")))
-    if "--khao-sat" in sys.argv:
+    print(f"files {len(docs)} (dups {len(dup)}), pages {sum(len(d['pages']) for _, d in docs)}, need OCR {len(jobs)}")
+    print("skipped:", Counter(re.sub(r"\d+", "#", d["error"]) for _, d in docs if d.get("error")))
+    if "--dry-run" in sys.argv:
         sys.exit()
     run_all(ocr_page, jobs, "OCR", workers, lambda j, e: None)
     n = Counter()
@@ -307,11 +307,11 @@ if __name__ == "__main__":
         for p, d in docs:
             for r in finish(p, d):
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
-                n["trang"] += 1
+                n["pages"] += 1
                 n[r["method"]] += 1
-                n["trống"] += len(r["text"]) < 40
-                n["chất lượng thấp"] += r["quality"] is not None and r["quality"] < 0.8
+                n["empty"] += len(r["text"]) < 40
+                n["low quality"] += r["quality"] is not None and r["quality"] < 0.8
     (ROOT / "data/duplicates.json").write_text(json.dumps(dup, ensure_ascii=False, indent=1), encoding="utf-8")
     skipped = [{"file": p.relative_to(ROOT).as_posix(), "error": d["error"]} for p, d in docs if d.get("error")]
     (ROOT / "data/skipped.json").write_text(json.dumps(skipped, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(dict(n), "| file có dấu đáp án:", sum(bool(d.get("style")) for _, d in docs))
+    print(dict(n), "| files with answer marks:", sum(bool(d.get("style")) for _, d in docs))

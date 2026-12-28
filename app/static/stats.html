@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
-<title>Thống kê lượt dùng</title>
+<title>Usage statistics</title>
 <style>
 :root {
   --bg: light-dark(#f6f7f5, #14191c); --panel: light-dark(#ffffff, #1c2327); --ink: light-dark(#1b2529, #e6ebec);
@@ -15,7 +15,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.55 "Segoe UI", system-ui, Roboto, Arial, sans-serif; }
 main { max-width: 62rem; margin: auto; padding: 1.5rem 1rem 3rem; }
-h1 { font-size: 1.5rem; margin: 0 0 .2rem; text-wrap: balance; } h2 { font-size: 1.1rem; margin: 0 0 .1rem; }
+h1 { font-size: 1.5rem; margin: 0 0 .2rem; text-wrap: balance; } #lang { float: inline-end; font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: .4rem .9rem; cursor: pointer; } h2 { font-size: 1.1rem; margin: 0 0 .1rem; }
 .lead, .sub { color: var(--soft); margin: 0; } .sub { font-size: .92rem; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 #range { border: 0; padding: 0; margin: 1.2rem 0; display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -29,7 +29,7 @@ h1 { font-size: 1.5rem; margin: 0 0 .2rem; text-wrap: balance; } h2 { font-size:
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.2rem; margin: 0 0 1.2rem; }
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr)); gap: 1.2rem; align-items: start; }
 .two .card { margin: 0; } .two { margin-bottom: 1.2rem; }
-/* cột đứng */
+/* columns */
 .plot { position: relative; margin: 1.1rem 0 0 2.4rem; height: 11rem; border-bottom: 1px solid var(--soft); }
 .grid { position: absolute; inset-inline: 0; border-top: 1px solid var(--line); } .grid span { position: absolute; inset-inline-end: calc(100% + .5rem); transform: translateY(-50%); font-size: .82rem; color: var(--soft); font-variant-numeric: tabular-nums; }
 .cols { position: absolute; inset: 0; display: flex; }
@@ -37,7 +37,7 @@ h1 { font-size: 1.5rem; margin: 0 0 .2rem; text-wrap: balance; } h2 { font-size:
 .cols i { display: block; width: 100%; max-width: 24px; background: var(--bar); border-radius: 4px 4px 0 0; }
 .cols button:is(:hover, :focus) i { filter: brightness(1.15); } .cols button:is(:hover, :focus) { background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .axis { display: flex; margin-inline-start: 2.4rem; font-size: .82rem; color: var(--soft); font-variant-numeric: tabular-nums; } .axis span { flex: 1 1 0; min-width: 0; text-align: center; white-space: nowrap; overflow: visible; display: flex; justify-content: center; padding-top: .25rem; }
-/* thanh ngang */
+/* bars */
 .rows { list-style: none; margin: .9rem 0 0; padding: 0; } .rows li { margin-bottom: .55rem; }
 .rows .name { display: block; font-size: .95rem; overflow-wrap: anywhere; } .rows .track { display: flex; align-items: center; gap: .5rem; } .rows i { display: block; height: 14px; min-width: 2px; background: var(--bar); border-radius: 0 4px 4px 0; } .rows b { font-weight: 600; font-variant-numeric: tabular-nums; }
 #tip { position: fixed; pointer-events: none; background: var(--ink); color: var(--bg); padding: .35rem .65rem; border-radius: 7px; font-size: .9rem; z-index: 2; } #tip b { display: block; }
@@ -47,36 +47,38 @@ summary { cursor: pointer; font-weight: 600; } .empty { color: var(--soft); marg
 </head>
 <body>
 <main>
-  <h1>Thống kê lượt dùng</h1>
-  <p class="lead">Chỉ đếm số lượng, không lưu câu hỏi hay tên ai. Trang này chỉ mở được trên máy đang chạy chatbot.</p>
-  <fieldset id="range"><legend class="sub" style="margin-bottom:.4rem">Khoảng thời gian</legend>
-    <label><input type="radio" name="r" value="1">Hôm nay</label><label><input type="radio" name="r" value="7" checked>7 ngày</label><label><input type="radio" name="r" value="30">30 ngày</label>
+  <button id="lang" type="button"></button>
+  <h1>Usage statistics</h1>
+  <p class="lead">Only numbers are counted; no questions or names are kept. This page opens only on the computer that runs the chatbot.</p>
+  <fieldset id="range"><legend class="sub" style="margin-bottom:.4rem">Period</legend>
+    <label><input type="radio" name="r" value="1">Today</label><label><input type="radio" name="r" value="7" checked>7 days</label><label><input type="radio" name="r" value="30">30 days</label>
   </fieldset>
   <div id="out" aria-live="polite"></div>
 </main>
 <div id="tip" hidden></div>
+<script src="/i18n.js"></script>
 <script>
-const $ = id => document.getElementById(id), num = (x, d = 0) => x.toLocaleString("vi", { maximumFractionDigits: d });
+const $ = id => document.getElementById(id), num = (x, d = 0) => x.toLocaleString(LOCALE[lang], { maximumFractionDigits: d });
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-const USE = [["hoi", "Câu hỏi"], ["anh", "Gửi ảnh đề"], ["soan", "Soạn bài"], ["de", "Lấy đề luyện"]];
+const USE = [["ask", "Questions"], ["image", "Photos"], ["make", "Material created"], ["practice", "Practice papers"]];
 let data = null;
-const secs = s => s < 90 ? `${num(s, s < 10 ? 1 : 0)} giây` : `${num(s / 60, 1)} phút`;
+const secs = s => s < 90 ? T("{n} seconds", { n: num(s, s < 10 ? 1 : 0) }) : T("{n} minutes", { n: num(s / 60, 1) });
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-const EMPTY = { mo: 0, dung: 0, gio: Array(24).fill(0), mon: {}, viec: {}, cho: [0, 0, 0], cho_lau: 0, dong: 0 };
-function pick(n) { // n ngày gần nhất, ngày không có ai cũng hiện để thấy đúng nhịp
-  const end = new Date(`${data.hom_nay}T12:00`);
-  return Array.from({ length: n }, (_, i) => { const d = new Date(end); d.setDate(d.getDate() - n + 1 + i); return { day: d, ...(data.ngay[iso(d)] || EMPTY) }; });
+const EMPTY = { opened: 0, active: 0, hours: Array(24).fill(0), subjects: {}, actions: {}, wait: [0, 0, 0], long_waits: 0, queue: 0 };
+function pick(n) { // the last n days; empty days are shown too, so the rhythm is right
+  const end = new Date(`${data.today}T12:00`);
+  return Array.from({ length: n }, (_, i) => { const d = new Date(end); d.setDate(d.getDate() - n + 1 + i); return { day: d, ...(data.days[iso(d)] || EMPTY) }; });
 }
-const sum = (v, f) => v.reduce((a, x) => a + f(x), 0), did = d => sum(USE, ([k]) => d.viec[k] || 0);
+const sum = (v, f) => v.reduce((a, x) => a + f(x), 0), did = d => sum(USE, ([k]) => d.actions[k] || 0);
 function hint(node, value, label) {
   const show = (x, y) => { const t = $("tip"); t.replaceChildren(el("b", "", value), label); t.hidden = false; const w = t.offsetWidth; t.style.left = `${Math.max(6, Math.min(x - w / 2, innerWidth - w - 6))}px`; t.style.top = `${Math.max(6, y - t.offsetHeight - 10)}px`; };
   node.onpointermove = e => show(e.clientX, e.clientY); node.onpointerleave = node.onblur = () => $("tip").hidden = true;
   node.onfocus = () => { const r = node.getBoundingClientRect(); show(r.x + r.width / 2, r.y + 20); };
 }
 function scale(top) { const raw = Math.max(top, 4) / 4, p = 10 ** Math.floor(Math.log10(raw)), step = Math.max(1, [1, 2, 5, 10].map(k => k * p).find(k => k >= raw)); return { step, max: Math.max(1, Math.ceil(top / step)) * step }; }
-function columns(title, sub, list, unit) { // list: [nhãn trục, nhãn đầy đủ, giá trị]
+function columns(title, sub, list, unit) { // list: [axis label, full label, value]
   const c = el("section", "card"); c.append(el("h2", "", title), el("p", "sub", sub)); const top = Math.max(...list.map(x => x[2]));
-  if (!top) { c.append(el("p", "empty", "Chưa có lượt nào trong khoảng này.")); return c; }
+  if (!top) { c.append(el("p", "empty", T("Nothing in this period yet."))); return c; }
   const { step, max } = scale(top), plot = el("div", "plot"), cols = el("div", "cols"), axis = el("div", "axis"); axis.setAttribute("aria-hidden", "true");
   for (let v = step; v <= max; v += step) { const g = el("div", "grid"); g.style.bottom = `${v / max * 100}%`; g.append(el("span", "", num(v))); g.setAttribute("aria-hidden", "true"); plot.append(g); }
   const every = Math.ceil(list.length / 6);
@@ -88,48 +90,49 @@ function columns(title, sub, list, unit) { // list: [nhãn trục, nhãn đầy 
 }
 function bars(title, sub, list, unit) {
   const c = el("section", "card"); c.append(el("h2", "", title), el("p", "sub", sub)); const top = Math.max(0, ...list.map(x => x[1]));
-  if (!top) { c.append(el("p", "empty", "Chưa có lượt nào trong khoảng này.")); return c; }
+  if (!top) { c.append(el("p", "empty", T("Nothing in this period yet."))); return c; }
   const ul = el("ul", "rows");
   for (const [name, v] of list) { const li = el("li"), t = el("span", "track"), i = el("i"); i.style.width = `${v / top * 82}%`; t.append(i, el("b", "", num(v))); li.append(el("span", "name", name), t); hint(li, `${num(v)} ${unit}`, name); ul.append(li); }
   c.append(ul); return c;
 }
 function verdict(v, used, n) {
-  const busy = sum(v, d => d.viec.ban || 0), slow = sum(v, d => d.cho_lau), waits = sum(v, d => d.cho[0]), left = sum(v, d => d.viec.bo_cho || 0), when = n === 1 ? "Hôm nay" : `${n} ngày qua`;
-  if (!used && !busy) return `${when} chưa có ai dùng.`;
+  const busy = sum(v, d => d.actions.busy || 0), slow = sum(v, d => d.long_waits), waits = sum(v, d => d.wait[0]), left = sum(v, d => d.actions.gave_up || 0), when = n === 1 ? T("Today") : T("The last {n} days", { n });
+  if (!used && !busy) return T("{when}: nobody has used it.", { when });
   const bad = busy + slow, share = bad / Math.max(1, waits + busy);
-  const facts = `${when}: ${num(busy)} lượt bị báo quá đông, ${num(slow)} lượt phải chờ hơn 1 phút${left ? `, ${num(left)} lượt bỏ đi khi chưa có câu trả lời` : ""}.`;
-  const worst = v.map(d => [d.day, (d.viec.ban || 0) + d.cho_lau, d.cho[0] + (d.viec.ban || 0)]).filter(x => x[1] >= 10 && x[1] >= .2 * x[2]).sort((a, b) => b[1] - a[1])[0];
-  if (share < .05 && worst) return `${facts} Nhìn chung máy kham được, nhưng riêng ngày ${worst[0].getDate()}/${worst[0].getMonth() + 1} bị quá tải ${num(worst[1])} lượt.`;
-  return `${facts} ${share < .05 ? "Máy đang kham được, chưa cần thuê thêm AI trên cloud." : share < .2 ? "Có lúc quá tải. Xem biểu đồ theo giờ để biết lúc nào đông." : "Hay bị quá tải, đáng cân nhắc thuê thêm AI trên cloud cho giờ đông."}`;
+  const facts = T("{when}: told it was too busy {busy}, waited over a minute {slow}, left before an answer {left}.", { when, busy: num(busy), slow: num(slow), left: num(left) });
+  const worst = v.map(d => [d.day, (d.actions.busy || 0) + d.long_waits, d.wait[0] + (d.actions.busy || 0)]).filter(x => x[1] >= 10 && x[1] >= .2 * x[2]).sort((a, b) => b[1] - a[1])[0];
+  if (share < .05 && worst) return `${facts} ${T("The computer copes overall, but {day} was overloaded {n} times.", { day: `${worst[0].getDate()}/${worst[0].getMonth() + 1}`, n: num(worst[1]) })}`;
+  return `${facts} ${T(share < .05 ? "The computer copes; there is no need to rent a cloud AI yet." : share < .2 ? "Overloaded at times. The chart by hour shows when it is busiest." : "Often overloaded. A cloud AI for the busy hours is worth considering.")}`;
 }
 function draw() {
-  const n = +document.querySelector("#range input:checked").value, v = pick(n), out = $("out"), used = sum(v, did), waits = sum(v, d => d.cho[0]), avg = waits ? sum(v, d => d.cho[1]) / waits : 0;
-  const tiles = el("dl"); tiles.id = "tiles"; const peak = Math.max(...v.map(d => d.dung));
+  const n = +document.querySelector("#range input:checked").value, v = pick(n), out = $("out"), used = sum(v, did), waits = sum(v, d => d.wait[0]), avg = waits ? sum(v, d => d.wait[1]) / waits : 0;
+  const tiles = el("dl"); tiles.id = "tiles"; const peak = Math.max(...v.map(d => d.active));
   for (const [name, value, note] of [
-    [n === 1 ? "Người có dùng" : "Người có dùng mỗi ngày", num(n === 1 ? v[0].dung : sum(v, d => d.dung) / n, 1), n === 1 ? `${num(v[0].mo)} người mở trang` : `ngày đông nhất ${num(peak)} người`],
-    ["Lượt dùng", num(used), USE.map(([k, t]) => [t, sum(v, d => d.viec[k] || 0)]).filter(x => x[1]).map(([t, x]) => `${t.toLowerCase()} ${num(x)}`).join(", ") || "chưa có"],
-    ["Chờ chữ đầu tiên", waits ? secs(avg) : "Chưa có", waits ? `trung bình; lâu nhất ${secs(Math.max(...v.map(d => d.cho[2])))}` : ""],
-    ["Bị báo quá đông", num(sum(v, d => d.viec.ban || 0)), `lúc đông nhất có ${num(Math.max(...v.map(d => d.dong)))} người hỏi cùng lúc`],
-    ["Lỗi khi trả lời", num(sum(v, d => d.viec.loi || 0)), `${num(sum(v, d => d.viec.tu_choi || 0))} câu bị từ chối vì ngoài việc học`],
-    ["Câu bị báo sai", num(data.bao_sai), "từ trước tới nay, xem bằng XEM-BAO-SAI.bat"]]) {
+    [T(n === 1 ? "People active" : "People active per day"), num(n === 1 ? v[0].active : sum(v, d => d.active) / n, 1), n === 1 ? T("opened the page: {n}", { n: num(v[0].opened) }) : T("busiest day: {n}", { n: num(peak) })],
+    [T("Uses"), num(used), USE.map(([k, t]) => [T(t), sum(v, d => d.actions[k] || 0)]).filter(x => x[1]).map(([t, x]) => `${t.toLowerCase()} ${num(x)}`).join(", ") || T("none yet")],
+    [T("Wait for the first word"), waits ? secs(avg) : T("None yet"), waits ? T("average; longest {time}", { time: secs(Math.max(...v.map(d => d.wait[2]))) }) : ""],
+    [T("Told it was too busy"), num(sum(v, d => d.actions.busy || 0)), T("at most {n} asking at the same time", { n: num(Math.max(...v.map(d => d.queue))) })],
+    [T("Errors while answering"), num(sum(v, d => d.actions.error || 0)), T("refused as not study related: {n}", { n: num(sum(v, d => d.actions.refused || 0)) })],
+    [T("Mistakes reported"), num(data.reports), T("since the start; read them with VIEW-REPORTS.bat")]]) {
     const d = el("div"), dd = el("dd"); dd.append(el("div", "v", value), el("div", "n", note)); d.append(el("dt", "", name), dd); tiles.append(d);
   }
-  const hours = Array.from({ length: 24 }, (_, h) => [`${h}h`, `${h} giờ đến ${h + 1} giờ`, sum(v, d => d.gio[h])]), mon = {};
-  for (const d of v) for (const [k, x] of Object.entries(d.mon)) mon[k] = (mon[k] || 0) + x;
-  const top = Object.entries(mon).sort((a, b) => b[1] - a[1]), rest = sum(top.slice(10), x => x[1]);
-  const two = el("div", "two"); two.append(columns("Giờ nào đông", "Số lượt dùng theo giờ trong ngày", hours, "lượt"), bars("Môn được dùng nhiều", "Hỏi bài, soạn bài và luyện đề, 10 môn nhiều nhất", [...top.slice(0, 10), ...rest ? [[`${top.length - 10} môn còn lại`, rest]] : []], "lượt"));
-  const f = new Intl.DateTimeFormat("vi", { day: "numeric", month: "numeric" }), long = new Intl.DateTimeFormat("vi", { weekday: "long", day: "numeric", month: "numeric" });
+  const hours = Array.from({ length: 24 }, (_, h) => [`${h}h`, T("{a}:00 to {b}:00", { a: h, b: h + 1 }), sum(v, d => d.hours[h])]), subjects = {};
+  for (const d of v) for (const [k, x] of Object.entries(d.subjects)) subjects[k] = (subjects[k] || 0) + x;
+  const top = Object.entries(subjects).sort((a, b) => b[1] - a[1]), rest = sum(top.slice(10), x => x[1]);
+  const two = el("div", "two"); two.append(columns(T("Busiest hours"), T("Uses by hour of the day"), hours, T("uses")), bars(T("Most used subjects"), T("Asking, creating and practising; the top 10"), [...top.slice(0, 10), ...rest ? [[T("The other {n} subjects", { n: top.length - 10 }), rest]] : []], T("uses")));
+  const f = new Intl.DateTimeFormat(LOCALE[lang], { day: "numeric", month: "numeric" }), long = new Intl.DateTimeFormat(LOCALE[lang], { weekday: "long", day: "numeric", month: "numeric" });
   const det = el("details", "card"), sc = el("div", "scroll"), t = el("table"), row = (tag, cells) => { const r = el("tr"); cells.forEach(c => { const x = el(tag, "", c); if (tag === "th") x.scope = "col"; r.append(x); }); return r; }, head = el("thead"), tb = el("tbody");
-  head.append(row("th", ["Ngày", "Mở trang", "Có dùng", ...USE.map(x => x[1]), "Báo quá đông", "Chờ hơn 1 phút", "Bỏ đi khi chờ", "Lỗi", "Chờ trung bình"]));
-  for (const d of v.toReversed()) tb.append(row("td", [f.format(d.day), num(d.mo), num(d.dung), ...USE.map(([k]) => num(d.viec[k] || 0)), num(d.viec.ban || 0), num(d.cho_lau), num(d.viec.bo_cho || 0), num(d.viec.loi || 0), d.cho[0] ? secs(d.cho[1] / d.cho[0]) : ""]));
-  t.append(head, tb); sc.append(t); sc.tabIndex = 0; sc.setAttribute("role", "region"); sc.setAttribute("aria-label", "Số liệu từng ngày"); det.append(el("summary", "", "Bảng số liệu từng ngày"), sc);
+  head.append(row("th", ["Day", "Opened", "Active", ...USE.map(x => x[1]), "Too busy", "Waited over 1 minute", "Left while waiting", "Errors", "Average wait"].map(x => T(x))));
+  for (const d of v.toReversed()) tb.append(row("td", [f.format(d.day), num(d.opened), num(d.active), ...USE.map(([k]) => num(d.actions[k] || 0)), num(d.actions.busy || 0), num(d.long_waits), num(d.actions.gave_up || 0), num(d.actions.error || 0), d.wait[0] ? secs(d.wait[1] / d.wait[0]) : ""]));
+  t.append(head, tb); sc.append(t); sc.tabIndex = 0; sc.setAttribute("role", "region"); sc.setAttribute("aria-label", T("Figures by day")); det.append(el("summary", "", T("Figures by day")), sc);
   const say = el("p", "", verdict(v, used, n)); say.id = "verdict";
-  out.replaceChildren(say, tiles, ...n > 1 ? [columns("Người dùng theo ngày", "Số người có hỏi bài, soạn bài hoặc luyện đề", v.map(d => [f.format(d.day), long.format(d.day), d.dung]), "người")] : [], two, det);
+  out.replaceChildren(say, tiles, ...n > 1 ? [columns(T("People by day"), T("People who asked, created or practised"), v.map(d => [f.format(d.day), long.format(d.day), d.active]), T("people"))] : [], two, det);
 }
 async function load() {
-  try { const r = await fetch("/api/thong-ke"); if (!r.ok) throw 0; data = await r.json(); if (!document.querySelector("details[open]") && !document.activeElement?.closest(".cols")) draw(); }
-  catch { if (!data) $("out").replaceChildren(el("p", "", "Không lấy được số liệu. Kiểm tra chatbot đã bật chưa rồi tải lại trang.")); }
+  try { const r = await fetch("/api/stats"); if (!r.ok) throw 0; data = await r.json(); if (!document.querySelector("details[open]") && !document.activeElement?.closest(".cols")) draw(); }
+  catch { if (!data) $("out").replaceChildren(el("p", "", T("The figures cannot be loaded. Check that the chatbot is running, then reload the page."))); }
 }
+langButton($("lang"), change => { change(); if (data) draw(); else load(); });
 $("range").addEventListener("change", draw); load(); setInterval(() => document.hidden || load(), 30000);
 </script>
 </body>

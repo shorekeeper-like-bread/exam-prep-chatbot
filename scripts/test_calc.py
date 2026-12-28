@@ -1,4 +1,4 @@
-"""Đo bài tập tính toán gõ bằng chữ: python scripts/test_calc.py [moi|moi2]; bộ "moi" không dùng để chỉnh prompt."""
+"""Test typed calculation problems: python scripts/test_calc.py [new|new2]; the "new" sets are held out from prompt tuning."""
 import re
 import sys
 from test_chat import ask
@@ -33,14 +33,14 @@ NEW2 = [
     ("Dầm đơn giản dài 6 m chịu lực tập trung 12 kN ở giữa dầm. Tính mô men uốn lớn nhất.", r"\b18\b"),
     ("Hệ số co giãn: giá tăng từ 10 lên 12, lượng cầu giảm từ 100 xuống 70. Tính hệ số co giãn của cầu theo giá (công thức điểm, gốc ban đầu).", r"1[.,]5"),
 ]
-if "moi2" in sys.argv:
+if "new2" in sys.argv:
     CASES = NEW2
-if "moi" in sys.argv:
+if "new" in sys.argv:
     CASES = NEW
 ok = 0
 for q, pat in CASES:
     text, done, err, first, total = ask(q)
     good = bool(re.search(pat, text.replace("−", "-")))
     ok += good
-    print(f"{'ĐẠT ' if good else 'HỎNG'} {first:.1f}s/{total:.1f}s {q[:60]}", "" if good else f"\n   {err or text}", flush=True)
-print(f"{ok}/{len(CASES)} đạt")
+    print(f"{'PASS' if good else 'FAIL'} {first:.1f}s/{total:.1f}s {q[:60]}", "" if good else f"\n   {err or text}", flush=True)
+print(f"{ok}/{len(CASES)} passed")

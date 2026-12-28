@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
-<title>Trợ lý ôn thi</title>
+<title>Exam prep assistant</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230b5c7a'/><path d='M7 9h18M7 16h18M7 23h11' stroke='white' stroke-width='3' stroke-linecap='round'/></svg>">
 <style>
 :root {
@@ -46,15 +46,15 @@ h1 { font-size: 1.1rem; margin: 0 auto 0 0; }
 .tabs button[aria-current] { background: var(--panel); color: var(--ink); font-weight: 600; box-shadow: 0 0 0 1px var(--line); }
 .tabs button.call { color: var(--bad); font-weight: 600; }
 .field { display: block; inline-size: min(26rem, 100%); margin-top: .3rem; text-align: start; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: .4rem 2rem .4rem .7rem; position: relative; }
-.field::after, .mon::after { content: ""; display: inline-block; inline-size: .45rem; block-size: .45rem; border: solid var(--soft); border-width: 0 2px 2px 0; transform: rotate(45deg) translateY(-2px); }
+.field::after, .chip::after { content: ""; display: inline-block; inline-size: .45rem; block-size: .45rem; border: solid var(--soft); border-width: 0 2px 2px 0; transform: rotate(45deg) translateY(-2px); }
 .field::after { position: absolute; inset-inline-end: .9rem; inset-block-start: calc(50% - .35rem); }
-.field:hover, .mon:hover { border-color: var(--accent); }
+.field:hover, .chip:hover { border-color: var(--accent); }
 #compose .field { inline-size: 100%; background: var(--bg); }
-.mon { max-inline-size: 100%; display: inline-flex; align-items: center; gap: .5rem; background: none; border: 1px solid var(--line); border-radius: 99px; padding: .1rem .9rem; font-size: .92rem; min-block-size: 32px; }
-.mon b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mon span { color: var(--soft); }
-#monRow { max-width: 50rem; margin: 0 auto .5rem; }
-@media (pointer: coarse) { .mon { min-block-size: 40px; } }
+.chip { max-inline-size: 100%; display: inline-flex; align-items: center; gap: .5rem; background: none; border: 1px solid var(--line); border-radius: 99px; padding: .1rem .9rem; font-size: .92rem; min-block-size: 32px; }
+.chip b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip span { color: var(--soft); }
+#subjectRow { max-width: 50rem; margin: 0 auto .5rem; }
+@media (pointer: coarse) { .chip { min-block-size: 40px; } }
 .ghost:hover { border-color: var(--accent); }
 
 main { flex: 1; min-height: 0; position: relative; overflow-y: auto; padding: 1.25rem 1rem; }
@@ -129,7 +129,7 @@ footer { border-top: 1px solid var(--line); background: var(--panel); padding: .
 .report p { margin: .3rem 0 .6rem; color: var(--soft); font-size: .9rem; }
 .tag { display: block; font-size: .85rem; font-weight: 600; color: var(--accent); }
 
-/* Ngăn kéo lịch sử: vuốt sang trái để đóng, dựa trên scroll-snap nên không cần mã xử lý ngón tay */
+/* History drawer: swipe left to close. It relies on scroll-snap, so no touch handling is needed */
 #drawer { --w: min(20rem, 82dvw); --dim: 0; inset: 0; width: auto; height: auto; max-width: none; max-height: none; margin: 0; padding: 0; background: transparent; border: 0; border-radius: 0; overflow: visible; }
 #drawer::backdrop { background: #000; opacity: calc(var(--dim) / 2); }
 #slide { display: grid; grid-template-columns: var(--w) 100%; overflow-x: scroll; overscroll-behavior: none; scrollbar-width: none; scroll-snap-type: x mandatory; }
@@ -150,7 +150,7 @@ footer { border-top: 1px solid var(--line); background: var(--panel); padding: .
 .icon svg { inline-size: 1.25rem; block-size: 1.25rem; }
 #sheet > p { margin: 0; font-size: .85rem; }
 
-/* Đề AI soạn, hiện ngay trong khung chat */
+/* AI-written quizzes, shown inside the chat */
 .sheetT { font-size: 1.15rem; line-height: 1.35; margin: 0 0 .6rem; text-wrap: balance; }
 .a .made { list-style: none; margin: 0 0 .7rem; padding: 0; }
 .made > li { border-top: 1px solid var(--line); padding: .8rem 0 .4rem; }
@@ -176,7 +176,7 @@ footer { border-top: 1px solid var(--line); background: var(--panel); padding: .
 .acts .main { min-block-size: var(--target); border-radius: 8px; padding: .25rem .9rem; font-size: .95rem; }
 .acts [role=status] { align-self: center; color: var(--soft); font-size: .9rem; }
 
-/* Đề cương trắc nghiệm: mỗi phần gập mở được */
+/* Study sets: every section folds */
 .sheetN { color: var(--soft); font-size: .95rem; margin: -.3rem 0 .8rem; }
 .book { margin-block-end: .8rem; }
 .part { border-top: 1px solid var(--line); }
@@ -186,7 +186,7 @@ footer { border-top: 1px solid var(--line); background: var(--panel); padding: .
 .part > .ghost { margin: 0 0 .8rem; }
 .part .made > li:nth-child(n+6) { content-visibility: auto; contain-intrinsic-size: auto none auto 20rem; }
 
-/* Hộp soạn bài */
+/* Create dialog */
 #compose { width: min(30rem, calc(100vw - 2rem)); }
 #compose form { display: grid; gap: 1rem; }
 #compose h2, #compose p { margin: 0; }
@@ -196,16 +196,16 @@ footer { border-top: 1px solid var(--line); background: var(--panel); padding: .
 #compose .kinds label:has(:checked) { border-color: var(--accent); background: var(--bg); }
 #compose .kinds input { margin-block-start: .25rem; }
 #compose .kinds b, #compose .kinds small { display: block; } #compose .kinds small { color: var(--soft); font-size: .9rem; line-height: 1.4; }
-/* Hộp chọn môn, dùng chung cho cả ba chỗ */
-#mon { inline-size: min(32rem, calc(100vw - 1.5rem)); block-size: min(40rem, calc(100dvh - 2rem)); padding: 0; }
-#mon[open] { display: grid; grid-template-rows: auto auto 1fr; }
-#mon header { all: unset; display: flex; align-items: center; justify-content: space-between; padding: .7rem .7rem 0 1.2rem; }
-#mon h2 { margin: 0; outline: none; }
-#mon .find { padding: .5rem 1.2rem .7rem; border-block-end: 1px solid var(--line); } #mon .find input { margin: 0; font-size: 1rem; } #monNote { margin: .5rem 0 0; font-size: .92rem; }
-#monList { list-style: none; margin: 0; padding: .4rem .6rem .8rem; overflow-y: auto; overscroll-behavior: contain; }
-#monList .cap { color: var(--soft); font-size: .85rem; padding: .6rem .6rem .1rem; }
-#monList button { inline-size: 100%; display: flex; justify-content: space-between; gap: 1rem; text-align: start; border: 0; background: none; border-radius: 8px; padding: .35rem .6rem; }
-#monList button:hover { background: var(--bg); } #monList button[aria-current] { font-weight: 600; background: var(--bg); } #monList small { color: var(--soft); white-space: nowrap; }
+/* Subject picker, shared by three places */
+#picker { inline-size: min(32rem, calc(100vw - 1.5rem)); block-size: min(40rem, calc(100dvh - 2rem)); padding: 0; }
+#picker[open] { display: grid; grid-template-rows: auto auto 1fr; }
+#picker header { all: unset; display: flex; align-items: center; justify-content: space-between; padding: .7rem .7rem 0 1.2rem; }
+#picker h2 { margin: 0; outline: none; }
+#picker .find { padding: .5rem 1.2rem .7rem; border-block-end: 1px solid var(--line); } #picker .find input { margin: 0; font-size: 1rem; } #pickNote { margin: .5rem 0 0; font-size: .92rem; }
+#pickList { list-style: none; margin: 0; padding: .4rem .6rem .8rem; overflow-y: auto; overscroll-behavior: contain; }
+#pickList .cap { color: var(--soft); font-size: .85rem; padding: .6rem .6rem .1rem; }
+#pickList button { inline-size: 100%; display: flex; justify-content: space-between; gap: 1rem; text-align: start; border: 0; background: none; border-radius: 8px; padding: .35rem .6rem; }
+#pickList button:hover { background: var(--bg); } #pickList button[aria-current] { font-weight: 600; background: var(--bg); } #pickList small { color: var(--soft); white-space: nowrap; }
 #toast { position: fixed; inset-inline: 0; inset-block-end: 7.5rem; margin: 0 auto; inline-size: fit-content; max-inline-size: calc(100vw - 2rem); background: var(--ink); color: var(--bg); border-radius: 10px; padding: .5rem 1rem; font-size: .95rem; z-index: 5; }
 #compose fieldset label { display: inline-flex; align-items: center; gap: .4rem; min-block-size: var(--target); margin-inline-end: 1.2rem; }
 #compose input:not([type=radio]) { margin: .3rem 0 0; font-size: 1rem; }
@@ -216,7 +216,7 @@ footer { border-top: 1px solid var(--line); background: var(--panel); padding: .
 #compose .err { color: var(--bad); }
 dialog:modal { overscroll-behavior: contain; }
 
-/* Luyện đề */
+/* Practice */
 #quiz { max-width: 50rem; margin: auto; }
 #quiz h2 { font-size: 1.4rem; line-height: 1.3; margin: .5rem 0; text-wrap: balance; }
 #quiz .lead { color: var(--soft); max-width: 60ch; margin: 0 0 1.2rem; }
@@ -248,15 +248,15 @@ input[type=radio] { inline-size: 1.15rem; block-size: 1.15rem; min-block-size: 0
 .parts li { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .8rem; border-top: 1px solid var(--line); padding: .35rem 0; min-block-size: var(--target); }
 .parts li > span:first-child { flex: 1 1 14rem; }
 .parts b { min-inline-size: 5.5rem; font-variant-numeric: tabular-nums; font-weight: 600; }
-#score h3, #sai h3 { font-size: 1.05rem; margin: 1rem 0 .3rem; }
-#sai { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 1rem 1.2rem; margin: .5rem 0 1.8rem; }
-#sai h2 { margin: 0 0 .3rem; font-size: 1.2rem; }
-#sai p { margin: 0; color: var(--soft); max-width: 60ch; }
+#score h3, #mistakes h3 { font-size: 1.05rem; margin: 1rem 0 .3rem; }
+#mistakes { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); padding: 1rem 1.2rem; margin: .5rem 0 1.8rem; }
+#mistakes h2 { margin: 0 0 .3rem; font-size: 1.2rem; }
+#mistakes p { margin: 0; color: var(--soft); max-width: 60ch; }
 #clock { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.15rem; margin-inline-start: auto; }
 #clock.low { color: var(--bad); }
 .a p.caution { background: var(--mark); padding: .45rem .75rem; border-radius: 8px; }
 #handin { max-width: 50rem; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.quizzing #ask, .quizzing #thumbs, .quizzing #picErr, .quizzing .tip, .quizzing #log, .quizzing #intro, .quizzing #monRow { display: none !important; }
+.quizzing #ask, .quizzing #thumbs, .quizzing #picErr, .quizzing .tip, .quizzing #log, .quizzing #intro, .quizzing #subjectRow { display: none !important; }
 body:not(.quizzing) :is(#quiz, #handin) { display: none; }
 .quizzing footer:has(#handin[hidden]) { display: none; }
 @media (max-width: 34rem) { #reset span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #reset::before { content: "+"; font-size: 1.3rem; line-height: 1; } h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .bar { gap: .5rem; justify-content: space-between; } }
@@ -272,139 +272,140 @@ dialog .main { width: 100%; margin-top: .5rem; }
 </head>
 <body>
 <header><div class="bar">
-  <button class="icon" id="menu" type="button" aria-label="Lịch sử chat" title="Lịch sử chat" aria-expanded="false" aria-controls="drawer">
+  <button class="icon" id="menu" type="button" aria-label="Chat history" title="Chat history" aria-expanded="false" aria-controls="drawer">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
   </button>
-  <h1>Trợ lý ôn thi</h1>
-  <nav class="tabs" aria-label="Chọn việc cần làm"><button id="tabAsk" type="button" aria-current="page">Hỏi bài</button><button id="mode" type="button">Luyện đề</button></nav>
-  <button class="ghost" id="reset" type="button"><span>Chat mới</span></button>
+  <h1>Exam prep assistant</h1>
+  <nav class="tabs" aria-label="Choose what to do"><button id="tabAsk" type="button" aria-current="page">Ask</button><button id="mode" type="button">Practice</button></nav>
+  <button class="ghost" id="lang" type="button"></button>
+  <button class="ghost" id="reset" type="button"><span>New chat</span></button>
 </div></header>
 
 <main id="main">
   <section id="intro">
-    <h2>Hôm nay bạn ôn môn gì?</h2>
-    <p>Gõ câu hỏi, dán cả đề hoặc gửi ảnh chụp vào ô bên dưới. Mình trả lời theo đề cương của trường, có số trang để bạn kiểm tra lại.</p>
+    <h2>What are you revising today?</h2>
+    <p>Type a question, paste a whole paper or send a photo in the box below. I answer from the school's course documents and give page numbers so you can check.</p>
     <ul id="doors">
-      <li id="again" hidden><button type="button" data-go="again"><b>Ôn lại câu sai</b><span>Làm đúng lại 2 lần thì câu đó tự ra khỏi sổ.</span></button></li>
-      <li><button type="button" data-go="pic"><b>Gửi ảnh đề</b><span>Chụp tờ đề, mình giải từng câu.</span></button></li>
-      <li><button type="button" data-go="exam"><b>Luyện đề</b><span>Trắc nghiệm ngẫu nhiên, tính giờ, chấm điểm.</span></button></li>
-      <li><button type="button" data-go="book"><b>Đề cương trắc nghiệm</b><span>Cả bộ câu hỏi của một môn, chia theo từng phần.</span></button></li>
-      <li><button type="button" data-go="outline"><b>Tóm tắt để ôn</b><span>AI gom ý chính của một chương hoặc cả môn.</span></button></li>
+      <li id="again" hidden><button type="button" data-go="again"><b>Redo your mistakes</b><span>Get a question right twice and it leaves the notebook.</span></button></li>
+      <li><button type="button" data-go="pic"><b>Send a photo</b><span>Photograph the paper and I solve each question.</span></button></li>
+      <li><button type="button" data-go="exam"><b>Practice</b><span>Random multiple-choice questions, timed and scored.</span></button></li>
+      <li><button type="button" data-go="book"><b>Study set</b><span>Every question of a subject, sorted into sections.</span></button></li>
+      <li><button type="button" data-go="outline"><b>Revision outline</b><span>The AI sums up a chapter or a whole subject.</span></button></li>
     </ul>
-    <h3>Hoặc hỏi thử một câu</h3>
+    <h3>Or try one of these</h3>
     <ul id="samples">
-      <li><button type="button">Hệ thống quản lý an toàn SMS là gì?</button></li>
-      <li><button type="button">Độ co giãn của cầu theo giá là gì, cho ví dụ</button></li>
-      <li><button type="button">Vi phạm pháp luật gồm những dấu hiệu nào?</button></li>
+      <li><button type="button">What is a safety management system (SMS)?</button></li>
+      <li><button type="button">What is price elasticity of demand? Give an example</button></li>
+      <li><button type="button">What are the signs of a violation of law?</button></li>
     </ul>
   </section>
   <div id="log"></div>
-  <section id="quiz" aria-label="Luyện đề"></section>
+  <section id="quiz" aria-label="Practice"></section>
   <div id="live" class="sr" role="status"></div>
 </main>
 
 <footer>
-  <div id="handin" hidden><span id="count" role="status"></span><span id="clock" role="timer" aria-label="Thời gian còn lại" hidden></span><button class="main" id="submitQuiz" type="button">Nộp bài</button></div>
-  <ul id="thumbs" aria-label="Ảnh sẽ gửi" hidden></ul>
+  <div id="handin" hidden><span id="count" role="status"></span><span id="clock" role="timer" aria-label="Time left" hidden></span><button class="main" id="submitQuiz" type="button">Hand in</button></div>
+  <ul id="thumbs" aria-label="Images to send" hidden></ul>
   <p id="picErr" role="alert" hidden></p>
-  <div id="monRow"><button class="mon" id="subject" type="button" value=""></button></div>
+  <div id="subjectRow"><button class="chip" id="subject" type="button" value=""></button></div>
   <form id="ask">
-    <button class="pic" id="pic" type="button" title="Gửi ảnh chụp đề">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5.5-5 3.5 3 3-2.5 4.5 4"/></svg><span>Ảnh</span>
+    <button class="pic" id="pic" type="button" title="Send a photo of the paper">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 18 5.5-5 3.5 3 3-2.5 4.5 4"/></svg><span>Image</span>
     </button>
-    <button class="pic" id="make" type="button" title="Soạn trắc nghiệm hoặc đề cương">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M13 3v6h6M12 12v6M9 15h6"/></svg><span>Soạn bài</span>
+    <button class="pic" id="make" type="button" title="Create a quiz or an outline">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/><path d="M13 3v6h6M12 12v6M9 15h6"/></svg><span>Create</span>
     </button>
     <input id="file" type="file" accept="image/*" multiple hidden>
-    <label class="sr" for="box">Câu hỏi của bạn</label>
-    <textarea id="box" rows="1" maxlength="12000" placeholder="Hỏi bài hoặc dán đề…"></textarea>
-    <button class="main" id="send" type="submit">Gửi</button>
+    <label class="sr" for="box">Your question</label>
+    <textarea id="box" rows="1" maxlength="12000" placeholder="Ask, or paste a paper…"></textarea>
+    <button class="main" id="send" type="submit">Send</button>
   </form>
-  <p class="tip">AI có thể sai, hãy mở nguồn kiểm tra trước khi học thuộc. Ảnh không lưu trên máy chủ.</p>
+  <p class="tip">The AI can be wrong, so open the source before you memorise anything. Images are not kept on the server.</p>
 </footer>
 
 <dialog id="gate" aria-labelledby="gateT">
   <form id="gateForm">
-    <h2 id="gateT">Nhập mã truy cập</h2>
-    <p>Trang đang chạy thử. Hỏi người gửi link để lấy mã, hoặc xin link mời có sẵn mã.</p>
-    <label for="code">Mã truy cập</label>
+    <h2 id="gateT">Enter the access code</h2>
+    <p>This is a trial. Ask the person who sent you the link for the code, or for an invite link that includes it.</p>
+    <label for="code">Access code</label>
     <input id="code" autocomplete="off" autocapitalize="off" spellcheck="false" required aria-describedby="codeErr">
     <p id="codeErr" role="alert"></p>
-    <button class="main" type="submit">Vào học</button>
+    <button class="main" type="submit">Enter</button>
   </form>
 </dialog>
 
 <dialog id="compose" aria-labelledby="composeT">
   <form id="composeForm" novalidate>
-    <h2 id="composeT">Soạn bài ôn tập</h2>
-    <fieldset class="kinds"><legend>Bạn cần gì?</legend>
-      <label><input type="radio" name="kind" value="book" checked><span><b>Đề cương trắc nghiệm</b><small>Các câu có sẵn đáp án trong tài liệu, chia theo từng phần.</small></span></label>
-      <label><input type="radio" name="kind" value="quiz"><span><b>Câu trắc nghiệm mới</b><small>AI tự đặt 5 đến 20 câu từ tài liệu.</small></span></label>
-      <label><input type="radio" name="kind" value="outline"><span><b>Tóm tắt để ôn</b><small>AI gom ý chính của một chương hoặc cả môn.</small></span></label>
+    <h2 id="composeT">Create study material</h2>
+    <fieldset class="kinds"><legend>What do you need?</legend>
+      <label><input type="radio" name="kind" value="book" checked><span><b>Study set</b><small>Questions whose answers are in the documents, sorted into sections.</small></span></label>
+      <label><input type="radio" name="kind" value="quiz"><span><b>New quiz</b><small>The AI writes 5 to 20 questions from the documents.</small></span></label>
+      <label><input type="radio" name="kind" value="outline"><span><b>Revision outline</b><small>The AI sums up a chapter or a whole subject.</small></span></label>
     </fieldset>
-    <div><span id="mSubjectL">Môn</span><button class="field" id="mSubject" type="button" value="" aria-describedby="composeErr"></button></div>
-    <div><label for="mTopic">Chương hoặc chủ đề (để trống là cả môn)</label>
-      <input id="mTopic" type="text" maxlength="200" placeholder="Ví dụ: chương 2, hoặc: lạm phát" autocomplete="off"></div>
-    <fieldset id="mCount"><legend>Số câu</legend>
-      <label><input type="radio" name="n" value="5">5 câu</label>
-      <label><input type="radio" name="n" value="10" checked>10 câu</label>
-      <label><input type="radio" name="n" value="20">20 câu</label>
+    <div><span id="mSubjectL">Subject</span><button class="field" id="mSubject" type="button" value="" aria-describedby="composeErr"></button></div>
+    <div><label for="mTopic">Chapter or topic (leave empty for the whole subject)</label>
+      <input id="mTopic" type="text" maxlength="200" placeholder="For example: chapter 2, or: inflation" autocomplete="off"></div>
+    <fieldset id="mCount"><legend>Number of questions</legend>
+      <label><input type="radio" name="n" value="5">5</label>
+      <label><input type="radio" name="n" value="10" checked>10</label>
+      <label><input type="radio" name="n" value="20">20</label>
     </fieldset>
-    <fieldset id="mAll" hidden><legend>Số câu</legend>
-      <label><input type="radio" name="all" value="0" checked>Tất cả</label>
-      <label><input type="radio" name="all" value="100">100 câu</label>
-      <label><input type="radio" name="all" value="50">50 câu</label>
+    <fieldset id="mAll" hidden><legend>Number of questions</legend>
+      <label><input type="radio" name="all" value="0" checked>All</label>
+      <label><input type="radio" name="all" value="100">100</label>
+      <label><input type="radio" name="all" value="50">50</label>
     </fieldset>
     <p id="mTime"></p>
     <p id="composeErr" class="err" role="alert" hidden></p>
-    <div class="row"><button class="ghost" id="mCancel" type="button">Để sau</button><button class="main" type="submit">Soạn</button></div>
+    <div class="row"><button class="ghost" id="mCancel" type="button">Not now</button><button class="main" type="submit">Create</button></div>
   </form>
 </dialog>
 
-<dialog id="mon" closedby="any" aria-labelledby="monT">
-  <header><h2 id="monT" tabindex="-1">Chọn môn</h2><button class="icon" id="monShut" type="button" aria-label="Đóng">
+<dialog id="picker" closedby="any" aria-labelledby="pickT">
+  <header><h2 id="pickT" tabindex="-1">Choose a subject</h2><button class="icon" id="pickShut" type="button" aria-label="Close">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
-  <div class="find"><label class="sr" for="monQ">Tìm môn</label><input id="monQ" type="search" placeholder="Gõ tên môn, không cần dấu" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="monNote"><p id="monNote" role="status" hidden></p></div>
-  <ul id="monList"></ul>
+  <div class="find"><label class="sr" for="pickQ">Find a subject</label><input id="pickQ" type="search" placeholder="Type a subject, accents not needed" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="pickNote"><p id="pickNote" role="status" hidden></p></div>
+  <ul id="pickList" lang="vi"></ul>
 </dialog>
 
 <p id="toast" role="status" hidden></p>
 
-<dialog id="drawer" aria-label="Lịch sử chat">
+<dialog id="drawer" aria-label="Chat history">
   <div id="slide"><div id="sheet">
-    <header><h2>Lịch sử chat</h2><button class="icon" id="shut" type="button" aria-label="Đóng lịch sử" autofocus>
+    <header><h2>Chat history</h2><button class="icon" id="shut" type="button" aria-label="Close history" autofocus>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
-    <button class="main" id="fresh" type="button">Chat mới</button>
+    <button class="main" id="fresh" type="button">New chat</button>
     <ul id="chats"></ul>
-    <button class="ghost" id="wipe" type="button" hidden>Xoá tất cả lịch sử</button>
-    <p id="histNote">Chỉ lưu trên trình duyệt này, người khác không xem được.</p>
+    <button class="ghost" id="wipe" type="button" hidden>Delete all history</button>
+    <p id="histNote">Kept only in this browser. Nobody else can see it.</p>
   </div></div>
 </dialog>
 
+<script src="/i18n.js"></script>
 <script src="/katex.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-const store = { get: k => { try { return localStorage.getItem(k) } catch { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch {} } };
-// mã ngẫu nhiên để máy chủ đếm lượt hỏi theo từng người, không gắn với thông tin cá nhân
+// a random id so the server can count questions per person; it is not tied to any personal data
 const user = store.get("user") || Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
 store.set("user", user);
-// link mời dạng .../#ma=XXXX: phần sau dấu # không gửi lên máy chủ, đọc xong thì xoá khỏi thanh địa chỉ
-const invite = new URLSearchParams(location.hash.slice(1)).get("ma");
+// an invite link looks like .../#code=XXXX (older ones: #ma=): the part after # never reaches the server and is removed from the address bar once read
+const hash = new URLSearchParams(location.hash.slice(1)), invite = hash.get("code") || hash.get("ma");
 if (invite) history.replaceState(null, "", location.pathname);
 setTimeout(() => setSubject(""));
 let code = invite || store.get("code") || "", ctrl = null, turn = 0, pics = [], conv = null;
 
 const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-// Chuyển markdown đơn giản sang HTML. Luôn escape trước nên nội dung từ AI không chèn được thẻ lạ.
+// Simple markdown to HTML. The text is always escaped first, so the AI's output cannot inject tags.
 function inline(s, id) {
   return esc(s)
     .replace(/`([^`]+)`/g, "<code>$1</code>")
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     .replace(/(^|[^*\w])\*([^*\s][^*]*)\*(?![*\w])/g, "$1<em>$2</em>")
     .replace(/\[(\d+(?:\s*,\s*\d+)*)\]/g, (_, g) => g.split(",").map(n =>
-      `<button type="button" class="cite" data-ref="s${id}-${+n}" aria-label="Xem nguồn ${+n}">[${+n}]</button>`).join(""));
+      `<button type="button" class="cite" data-ref="s${id}-${+n}" aria-label="${T("See source {n}", { n: +n })}">[${+n}]</button>`).join(""));
 }
-// Công thức LaTeX -> MathML bằng KaTeX. Tách ra trước để markdown không làm hỏng ký hiệu, ghép lại ở cuối.
+// LaTeX formulas -> MathML with KaTeX. Taken out first so markdown does not break the symbols, put back at the end.
 const MATH = /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$(?=[^\s$])([^$\n]*?[^\s$\\])\$(?!\d)/g, drawn = new Map();
 function tex(src, block) {
   const key = block + src;
@@ -416,13 +417,13 @@ function tex(src, block) {
   return drawn.get(key);
 }
 const cutMath = (md, math) => md.replace(/[\uE000\uE001]/g, "").replace(MATH, (all, a, b, c, d) => {
-  // "$" trong giá tiền thì không phải công thức
+  // a "$" in a price is not a formula
   if (d !== undefined && !/[\\=^_+*/<>]|^[A-Za-z]\w?$|^[\w\s,.()'-]{1,12}$/.test(d)) return all;
   math.push(tex((a ?? b ?? c ?? d).trim(), a !== undefined || b !== undefined));
   return `\uE000${math.length - 1}\uE001`;
 });
 const putMath = (h, math) => h.replace(/\uE000(\d+)\uE001/g, (_, i) => math[i]);
-// chữ thường có công thức, không hiểu markdown: dùng cho câu hỏi và phương án trắc nghiệm
+// plain text with formulas and no markdown: for questions and options
 function rich(tag, cls, s) { const math = [], e = el(tag, cls); e.innerHTML = putMath(esc(cutMath(s, math)), math); return e; }
 function render(md, id) {
   const math = [];
@@ -432,7 +433,7 @@ function render(md, id) {
     if (list) { out += `</${list}>`; list = null; }
     if (table) {
       const [h, ...b] = table, row = (r, t) => "<tr>" + r.map(c => `<${t}>${inline(c, id)}</${t}>`).join("") + "</tr>";
-      out += `<div class="scroll" tabindex="0" role="region" aria-label="Bảng"><table>${row(h, "th")}${b.map(r => row(r, "td")).join("")}</table></div>`;
+      out += `<div class="scroll" tabindex="0" role="region" aria-label="${T("Table")}"><table>${row(h, "th")}${b.map(r => row(r, "td")).join("")}</table></div>`;
       table = null;
     }
   };
@@ -462,69 +463,71 @@ function render(md, id) {
 
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function sources(list, id) {
-  const box = el("div", "src"); box.append(el("p", "", "Nguồn trong đề cương"));
+  const box = el("div", "src"); box.append(el("p", "", T("Sources in the course documents")));
   for (const s of list) {
     const d = el("details"); d.id = `s${id}-${s.n}`;
-    d.append(el("summary", "", `[${s.n}] ${s.title}, trang ${s.page}`));
-    if (s.ocr) d.append(el("p", "note", "Đoạn này được quét từ ảnh nên có thể sai chính tả."));
+    d.append(el("summary", "", `[${s.n}] ${T(PAGE, s)}`));
+    if (s.ocr) d.append(el("p", "note", T("This passage was scanned from an image, so it may contain spelling errors.")));
     d.append(el("pre", "", s.excerpt));
-    const a = el("a", "", "Mở tài liệu gốc trên Drive"); a.href = s.url; a.target = "_blank"; a.rel = "noopener";
+    const a = el("a", "", T("Open the original document on Drive")); a.href = s.url; a.target = "_blank"; a.rel = "noopener";
     d.append(a); box.append(d);
   }
   return box;
 }
 
-const headers = () => ({ "Content-Type": "application/json", "X-Code": encodeURIComponent(code), "X-User": user });
-async function fail(r) { try { const d = (await r.json()).detail; return typeof d === "string" ? d : "Câu hỏi quá dài hoặc không hợp lệ."; } catch { return "Máy chủ đang bận, bạn thử lại sau nhé."; } }
-function busy(on) { $("send").textContent = on ? "Dừng" : "Gửi"; }
+const PAGE = "{title}, page {page}";
+const headers = () => ({ "Content-Type": "application/json", "X-Lang": lang, "X-Code": encodeURIComponent(code), "X-User": user });
+async function fail(r) { try { const d = (await r.json()).detail; return typeof d === "string" ? d : T("The question is too long or not valid."); } catch { return T("The server is busy. Please try again later."); } }
+function busy(on) { $("send").textContent = T(on ? "Stop" : "Send"); }
 
-// chấp nhận gõ không dấu hoặc gõ thiếu nếu chỉ khớp đúng một môn
+// subjects can be found without typing accents
 const flat = t => t.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/gi, "d").toLowerCase().trim();
 let subjects = [], practice = {}, books = {};
 const touch = matchMedia("(pointer: coarse)").matches;
-if (innerWidth < 640) $("box").placeholder = "Hỏi bài…"; // chữ dài thì xuống dòng trong ô hẹp
+const hintBox = () => { if (innerWidth < 640) $("box").placeholder = T("Ask…"); }; // a long hint wraps in a narrow box
+hintBox();
 let toastT = 0;
 function toast(text) { clearTimeout(toastT); $("toast").textContent = text; $("toast").hidden = false; toastT = setTimeout(() => $("toast").hidden = true, 3500); }
-const BUSY = "Mình đang trả lời câu trước. Chờ xong, hoặc bấm Dừng rồi thử lại nhé.";
+const BUSY = "I am still answering the previous question. Wait until it is done, or press Stop and try again.";
 function setSubject(s) {
-  const b = $("subject"); b.value = s; b.replaceChildren(el("span", "", "Môn:"), el("b", "", s || "Tất cả các môn"));
+  const b = $("subject"); b.value = s; b.replaceChildren(el("span", "", T("Subject:")), el("b", "", s || T("All subjects")));
 }
-let lately = []; try { lately = JSON.parse(store.get("monGan") || "[]"); } catch {}
-// Hộp chọn môn. names: các môn chọn được, count: số câu ghi bên phải, all: có dòng "Tất cả các môn". Trả về tên môn, "" là tất cả, null là đóng không chọn.
-function pickMon({ title = "Chọn môn", names = subjects, count = null, all = "", now = "", none = "Không có môn này trong tài liệu." } = {}) {
-  const d = $("mon"), q = $("monQ"), list = $("monList");
+let lately = []; try { lately = JSON.parse(store.get("recentSubjects") || store.get("monGan") || "[]"); } catch {}
+// Subject picker. names: subjects on offer, count: number of questions shown on the right, all: label of the "All subjects" row. Returns the subject, "" for all, null when closed without choosing.
+function pickSubject({ title = T("Choose a subject"), names = subjects, count = null, all = "", now = "", none = T("There is no such subject in the documents.") } = {}) {
+  const d = $("picker"), q = $("pickQ"), list = $("pickList");
   return new Promise(done => {
     let got = null;
     const row = name => {
       const li = el("li"), b = el("button"); b.type = "button"; b.append(el("span", "", name || all)); if (name === now) b.setAttribute("aria-current", "true");
-      if (name && count?.[name]) b.append(el("small", "", `${count[name]} câu`));
+      if (name && count?.[name]) b.append(el("small", "", T("{n} questions", { n: count[name] })));
       b.onclick = () => { got = name; d.close(); }; li.append(b); return li;
     };
     const draw = () => {
       const words = flat(q.value).split(/\s+/).filter(Boolean), raw = q.value.normalize("NFC").toLowerCase().trim();
-      // đúng dấu đứng trước, vì bỏ dấu thì "vi mô" và "vĩ mô" giống hệt nhau
+      // exact accents come first, because "vi mô" and "vĩ mô" (micro and macro) are the same without them
       const rank = n => { const f = flat(n), l = n.toLowerCase(); return (l.startsWith(raw) ? 0 : l.includes(raw) ? 1 : f.startsWith(flat(raw)) ? 2 : 3); };
       const hit = words.length ? names.filter(n => { const f = flat(n); return words.every(w => f.includes(w)); }).sort((a, b) => rank(a) - rank(b)) : names;
       const near = words.length ? [] : lately.filter(n => names.includes(n));
-      list.replaceChildren(...!words.length && all ? [row("")] : [], ...near.length ? [el("li", "cap", "Gần đây"), ...near.map(row), el("li", "cap", "Mọi môn")] : [], ...hit.map(row));
-      list.scrollTop = 0; $("monNote").hidden = hit.length > 0; $("monNote").textContent = hit.length ? "" : none;
+      list.replaceChildren(...!words.length && all ? [row("")] : [], ...near.length ? [el("li", "cap", T("Recent")), ...near.map(row), el("li", "cap", T("Every subject"))] : [], ...hit.map(row));
+      list.scrollTop = 0; $("pickNote").hidden = hit.length > 0; $("pickNote").textContent = hit.length ? "" : none;
     };
-    q.value = ""; q.oninput = draw; $("monT").textContent = title; draw();
+    q.value = ""; q.oninput = draw; $("pickT").textContent = title; draw();
     q.onkeydown = e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); if (q.value.trim()) list.querySelector("button")?.click(); } };
-    d.onclose = () => { if (got) { lately = [got, ...lately.filter(x => x !== got)].slice(0, 4); store.set("monGan", JSON.stringify(lately)); } done(got); };
-    d.showModal(); (touch ? $("monT") : q).focus(); // điện thoại thì chưa bật bàn phím, để còn thấy danh sách
+    d.onclose = () => { if (got) { lately = [got, ...lately.filter(x => x !== got)].slice(0, 4); store.set("recentSubjects", JSON.stringify(lately)); } done(got); };
+    d.showModal(); (touch ? $("pickT") : q).focus(); // on a phone the keyboard stays closed so the list is visible
   });
 }
-$("monShut").addEventListener("click", () => $("mon").close());
-if (!("closedBy" in HTMLDialogElement.prototype)) { // Safari chưa tự đóng khi chạm ra ngoài
-  const out = e => { const r = $("mon").getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; }; let down = false;
-  $("mon").addEventListener("pointerdown", e => { down = out(e); }); $("mon").addEventListener("pointerup", e => { if (down && out(e)) $("mon").close(); });
+$("pickShut").addEventListener("click", () => $("picker").close());
+if (!("closedBy" in HTMLDialogElement.prototype)) { // Safari does not close it on an outside tap yet
+  const out = e => { const r = $("picker").getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; }; let down = false;
+  $("picker").addEventListener("pointerdown", e => { down = out(e); }); $("picker").addEventListener("pointerup", e => { if (down && out(e)) $("picker").close(); });
 }
 $("subject").addEventListener("click", async () => {
-  const s = await pickMon({ all: "Tất cả các môn", now: $("subject").value }); if (s !== null) setSubject(s);
+  const s = await pickSubject({ all: T("All subjects"), now: $("subject").value }); if (s !== null) setSubject(s);
 });
 
-// Ảnh được thu nhỏ ngay trên máy người dùng để gửi nhanh và không vượt giới hạn của máy chủ
+// Images are shrunk on the user's device so they send fast and stay within the server's limits
 const MAX_PICS = 3, MAX_SIDE = 2000;
 function picErr(t) { $("picErr").textContent = t || ""; $("picErr").hidden = !t; }
 async function shrink(file) {
@@ -541,9 +544,9 @@ async function shrink(file) {
 async function addPics(files) {
   picErr();
   for (const f of files) {
-    if (pics.length >= MAX_PICS) { picErr(`Mỗi lần gửi tối đa ${MAX_PICS} ảnh.`); break; }
+    if (pics.length >= MAX_PICS) { picErr(T("At most {n} images per message.", { n: MAX_PICS })); break; }
     try { const p = await shrink(f); if (pics.length < MAX_PICS) pics.push(p); }
-    catch { picErr("Không mở được ảnh này. Bạn thử ảnh JPG hoặc PNG, hoặc chụp màn hình rồi gửi nhé."); }
+    catch { picErr(T("This image cannot be opened. Try a JPG or PNG, or send a screenshot.")); }
   }
   drawPics(); $("box").focus();
 }
@@ -551,7 +554,7 @@ function drawPics() {
   $("thumbs").hidden = !pics.length;
   $("thumbs").replaceChildren(...pics.map((p, i) => {
     const li = el("li"), im = el("img"), b = el("button", "", "×");
-    im.src = p; im.alt = `Ảnh ${i + 1}`; b.type = "button"; b.setAttribute("aria-label", `Bỏ ảnh ${i + 1}`);
+    im.src = p; im.alt = T("Image {n}", { n: i + 1 }); b.type = "button"; b.setAttribute("aria-label", T("Remove image {n}", { n: i + 1 }));
     b.onclick = () => { pics.splice(i, 1); picErr(); drawPics(); $("box").focus(); };
     li.append(im, b); return li;
   }));
@@ -562,7 +565,7 @@ const canType = () => !document.querySelector("dialog[open]") && !document.body.
 const imgs = dt => [...dt?.files || []].filter(f => f.type.startsWith("image/"));
 document.addEventListener("paste", e => {
   const f = imgs(e.clipboardData);
-  // Word và Excel gửi kèm cả chữ lẫn ảnh, khi đó dán chữ như bình thường
+  // Word and Excel put both text and an image on the clipboard; then the text is pasted as usual
   if (f.length && !e.clipboardData.getData("text/plain") && canType()) { e.preventDefault(); addPics(f); }
 });
 const hasFile = e => e.dataTransfer?.types.includes("Files");
@@ -572,10 +575,11 @@ addEventListener("drop", e => {
   if (!hasFile(e)) return;
   e.preventDefault(); document.body.classList.remove("drop");
   if (!canType()) return;
-  const f = imgs(e.dataTransfer); f.length ? addPics(f) : picErr("Mình chỉ nhận ảnh. File PDF hay Word thì bạn chụp màn hình trang cần hỏi nhé.");
+  const f = imgs(e.dataTransfer); f.length ? addPics(f) : picErr(T("Only images are accepted. For a PDF or Word file, send a screenshot of the page you want to ask about."));
 });
 
-// Lịch sử chat nằm trong IndexedDB của trình duyệt vì có cả ảnh, localStorage chỉ chứa được khoảng 5 MB
+// Chat history lives in the browser's IndexedDB because it includes images; localStorage holds only about 5 MB.
+// The names "on-thi", "on-thi-sai" and "cau" stay as they are, otherwise people would lose what they already have.
 const MAX_CHATS = 100;
 let dbp = null;
 const db = () => dbp ||= new Promise((ok, no) => {
@@ -592,14 +596,14 @@ async function saveChat(c) {
   try {
     await box("readwrite", s => s.put(c));
     for (const old of (await allChats()).slice(MAX_CHATS)) await box("readwrite", s => s.delete(old.id));
-  } catch { $("histNote").textContent = "Trình duyệt này không cho lưu lịch sử (có thể đang ở chế độ ẩn danh hoặc hết dung lượng)."; }
+  } catch { $("histNote").textContent = T("This browser does not allow saving history (it may be in private mode or out of space)."); }
 }
-// Sổ câu sai: gom câu làm sai ở mọi đề, đúng lại đủ số lần thì tự ra. Để cơ sở dữ liệu riêng,
-// vì nâng phiên bản kho "on-thi" thì thẻ đang mở bản cũ sẽ chặn, làm mất cả lịch sử chat cho tới khi đóng thẻ đó.
+// Mistakes notebook: wrong answers from every quiz; a question leaves once it is answered right often enough. It has its own database,
+// because upgrading "on-thi" would be blocked by a tab still running the old version, and the chat history would be gone until that tab closes.
 const RIGHT_AGAIN = 2, REVIEW = 20;
-let saiDb = null, wrongs = [];
-async function sai(mode, fn) {
-  const d = await (saiDb ||= new Promise((ok, no) => {
+let mistakesDb = null, wrongs = [];
+async function mistakes(mode, fn) {
+  const d = await (mistakesDb ||= new Promise((ok, no) => {
     const r = indexedDB.open("on-thi-sai", 1);
     r.onupgradeneeded = () => r.result.createObjectStore("cau", { keyPath: "key" });
     r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
@@ -607,38 +611,39 @@ async function sai(mode, fn) {
   const t = d.transaction("cau", mode), q = fn(t.objectStore("cau"));
   return new Promise((ok, no) => { t.oncomplete = () => ok(q?.result); t.onerror = t.onabort = () => no(t.error); });
 }
-const saiKey = q => [q.stem, q.options[q.answer]].map(x => x.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "")).join("|"); // không dùng chữ cái đáp án vì thứ tự phương án bị đảo
-const monOf = (q, name) => q.mon || subjectIn(name || "");
+const mistakeKey = q => [q.stem, q.options[q.answer]].map(x => x.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "")).join("|"); // not the answer letter, because the options are shuffled
+const subjectOf = (q, name) => q.subject || subjectIn(name || "");
 async function loadWrongs() {
-  try { wrongs = (await sai("readonly", s => s.getAll())).sort((a, b) => a.ok - b.ok || a.at - b.at); } catch { wrongs = []; }
-  $("again").hidden = !wrongs.length; $("again").querySelector("b").textContent = `Ôn lại ${wrongs.length} câu từng làm sai`;
+  // older entries say "mon" for the subject
+  try { wrongs = (await mistakes("readonly", s => s.getAll())).map(({ mon = "", ...w }) => ({ subject: mon, ...w })).sort((a, b) => a.ok - b.ok || a.at - b.at); } catch { wrongs = []; }
+  $("again").hidden = !wrongs.length; $("again").querySelector("b").textContent = T("Redo {n} questions you got wrong", { n: wrongs.length });
 }
-// Ghi kết quả một loạt câu vừa làm: [[câu, phương án đã chọn]]. Trả về số câu vừa ra khỏi sổ.
+// Record a batch of answers: [[question, chosen option]]. Returns how many questions just left the notebook.
 async function jot(list, name) {
   let out = 0;
   try {
     for (const [q, k] of list) {
-      const key = saiKey(q), old = await sai("readonly", s => s.get(key)), at = Date.now();
+      const key = mistakeKey(q), old = await mistakes("readonly", s => s.get(key)), at = Date.now();
       if (k !== q.answer) {
         const { stem, options, answer, title, page, url, why } = q;
-        await sai("readwrite", s => s.put({ key, q: { stem, options, answer, title, page, url, ...(why && { why }) }, mon: monOf(q, name) || old?.mon || "", miss: (old?.miss || 0) + 1, ok: 0, at }));
-      } else if (old && old.ok + 1 >= RIGHT_AGAIN) { await sai("readwrite", s => s.delete(key)); out++; }
-      else if (old) await sai("readwrite", s => s.put({ ...old, ok: old.ok + 1, at }));
+        await mistakes("readwrite", s => s.put({ key, q: { stem, options, answer, title, page, url, ...(why && { why }) }, subject: subjectOf(q, name) || old?.subject || old?.mon || "", miss: (old?.miss || 0) + 1, ok: 0, at }));
+      } else if (old && old.ok + 1 >= RIGHT_AGAIN) { await mistakes("readwrite", s => s.delete(key)); out++; }
+      else if (old) await mistakes("readwrite", s => s.put({ ...old, ok: old.ok + 1, at }));
     }
-  } catch {} // trình duyệt chặn lưu trữ thì vẫn làm bài bình thường, chỉ không có sổ
+  } catch {} // when the browser blocks storage everything still works, only without the notebook
   await loadWrongs();
   return out;
 }
 const newConv = () => ({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, title: "", at: 0, turns: [] });
 conv = newConv();
-const said = t => [{ role: "user", content: t.read ? `${t.q || "Giải bài trong ảnh"}\n[Ảnh đã gửi]\n${t.read.slice(0, 3500)}` : t.q.slice(0, 6000) }, { role: "assistant", content: (t.quiz ? quizText(t) : t.full.replace(/^⚠ .*\n*/gm, "")).slice(0, 6000) }];
+const said = t => [{ role: "user", content: t.read ? `${t.q || T("Solve the exercise in the image")}\n[${T("Image sent")}]\n${t.read.slice(0, 3500)}` : t.q.slice(0, 6000) }, { role: "assistant", content: (t.quiz ? quizText(t) : t.full.replace(/^⚠ .*\n*/gm, "")).slice(0, 6000) }];
 
 function bubble(q, shots, think, jump) {
   const mine = el("div", "q");
-  if (think) mine.append(el("span", "tag", "Nghĩ kỹ hơn"));
+  if (think) mine.append(el("span", "tag", T("Think harder")));
   if (shots.length) {
     const b = el("div", "shots");
-    shots.forEach((p, i) => { const im = el("img"); im.src = p; im.alt = `Ảnh đã gửi ${i + 1}`; if (jump) im.onload = () => mine.scrollIntoView({ block: "start" }); b.append(im); });
+    shots.forEach((p, i) => { const im = el("img"); im.src = p; im.alt = T("Sent image {n}", { n: i + 1 }); if (jump) im.onload = () => mine.scrollIntoView({ block: "start" }); b.append(im); });
     mine.append(b);
   }
   if (q) mine.append(q);
@@ -646,71 +651,74 @@ function bubble(q, shots, think, jump) {
 }
 function readNote(read, id) {
   const d = el("details", "read"), t = el("div"); t.innerHTML = render(read, id);
-  d.append(el("summary", "", "Chữ mình đọc được trong ảnh"), t);
-  if (read.includes("[không rõ]")) { d.open = true; t.before(el("p", "warn", "Có chỗ trong ảnh bị mờ hoặc bị cắt, mình ghi là [không rõ]. Nếu chỗ đó quan trọng, bạn chụp lại nhé.")); }
+  d.append(el("summary", "", T("The text I read in the image")), t);
+  if (read.includes("[không rõ]")) { d.open = true; t.before(el("p", "warn", T("Part of the image is blurred or cut off; I wrote [không rõ] (unclear) there. If that part matters, please take the photo again."))); }
   return d;
 }
-// Phần cuối của một câu trả lời đã xong: nguồn, nút nghĩ kỹ, nút báo sai
+// The end of a finished answer: sources, "Think harder", "Report a mistake"
 function finish(a, t, id) {
+  t.kind = { hoc_thuat: "academic", soan: "made" }[t.kind] || t.kind; // chats saved by older versions
   if (t.sources.length) a.append(sources(t.sources, id));
   const have = new Set(t.sources.map(s => `s${id}-${s.n}`));
   a.querySelectorAll(".cite").forEach(b => have.has(b.dataset.ref) || b.remove());
-  if (t.kind !== "hoc_thuat" && t.kind !== "soan") return;
+  if (t.kind !== "academic" && t.kind !== "made") return;
   const acts = el("div", "acts");
-  if (t.kind === "soan") madeActions(acts, a, t);
+  if (t.kind === "made") madeActions(acts, a, t);
   else if (!t.think) {
-    const b = el("button", "ghost", "Nghĩ kỹ hơn"); b.type = "button"; b.title = "AI nháp trước rồi trả lời lại, mất 1 đến 2 phút";
-    b.onclick = () => { if (ctrl) return toast(BUSY); ask(t.q, t.shots, { think: true, before: t, sheet: t.sheet }); };
-    const c = el("button", "ghost", "Chép"); c.type = "button";
-    c.onclick = async () => { try { await navigator.clipboard.writeText(t.full.replace(/\s*\[\d+(?:\s*,\s*\d+)*\]/g, "")); toast("Đã chép câu trả lời."); } catch { toast("Trình duyệt không cho chép. Bạn bôi đen rồi chép nhé."); } };
+    const b = el("button", "ghost", T("Think harder")); b.type = "button"; b.title = T("The AI drafts first, then answers again. Takes 1 to 2 minutes");
+    b.onclick = () => { if (ctrl) return toast(T(BUSY)); ask(t.q, t.shots, { think: true, before: t, sheet: t.sheet }); };
+    const c = el("button", "ghost", T("Copy")); c.type = "button";
+    c.onclick = async () => { try { await navigator.clipboard.writeText(t.full.replace(/\s*\[\d+(?:\s*,\s*\d+)*\]/g, "")); toast(T("Answer copied.")); } catch { toast(T(NO_COPY)); } };
     acts.append(c, b);
   }
-  if (!isBook(t)) acts.append(reportButton(a, () => ({ kind: "chat", question: t.read ? `${t.q}\n[Ảnh]\n${t.read}` : t.q, answer: t.quiz ? quizText(t) : t.full, subject: t.subject || "", sources: t.sources.map(s => `[${s.n}] ${s.title}, trang ${s.page} ${s.url}`) })));
+  if (!isBook(t)) acts.append(reportButton(a, () => ({ kind: "chat", question: t.read ? `${t.q}\n[Image]\n${t.read}` : t.q, answer: t.quiz ? quizText(t) : t.full, subject: t.subject || "", sources: t.sources.map(s => `[${s.n}] ${s.title}, page ${s.page} ${s.url}`) })));
   a.append(acts);
 }
-// Đề trắc nghiệm và đề cương AI soạn
-const QUIZ_HEAD = "Đề trắc nghiệm AI soạn"; // máy chủ nhận ra "soạn thêm 5 câu nữa" nhờ dòng này
-const BOOK_HEAD = "Đề cương trắc nghiệm";
+// Quizzes and outlines
+const NO_COPY = "The browser does not allow copying. Select the text and copy it yourself.";
+const QUIZ_HEAD = "AI-written quiz", BOOK_HEAD = "Multiple-choice study set"; // the server recognises "make 5 more questions" by this line, in both languages
+const NUM = "Question {n}.", TEACH_ONE = "Explain this question";
 const isBook = t => !!t.quiz?.[0]?.part;
 const asText = q => `${q.stem}\n${Object.entries(q.options).map(([k, v]) => `${k}. ${v}`).join("\n")}`;
-// only: các số câu cần lấy, vì đề cương cả môn dài tới vài trăm câu
-const quizText = (t, only) => `${isBook(t) ? BOOK_HEAD : QUIZ_HEAD}: ${t.title}\n\n` + t.quiz.map((q, i) => only && !only(i + 1) ? "" : `${q.part && !only && q.part !== t.quiz[i - 1]?.part ? `${q.part.toUpperCase()}\n\n` : ""}Câu ${i + 1}. ${asText(q)}\nĐáp án: ${q.answer}`).filter(Boolean).join("\n\n");
-function sheetOf(t, q) { // phần đề gửi kèm khi hỏi tiếp "giải thích câu 150"
+// only: which question numbers to include, because the study set of a subject can have several hundred
+const quizText = (t, only) => `${T(isBook(t) ? BOOK_HEAD : QUIZ_HEAD)}: ${t.title}\n\n` + t.quiz.map((q, i) => only && !only(i + 1) ? "" : `${q.part && !only && q.part !== t.quiz[i - 1]?.part ? `${q.part.toUpperCase()}\n\n` : ""}${T(NUM, { n: i + 1 })} ${asText(q)}\n${T("Answer")}: ${q.answer}`).filter(Boolean).join("\n\n");
+function sheetOf(t, q) { // the questions sent along with a follow-up such as "explain question 150"
   if (!t?.quiz) return t?.sheet || t?.read || "";
   const n = (q.match(/\d+/g) || []).map(Number), lo = Math.min(...n), hi = Math.max(...n);
   return quizText(t, n.length ? i => n.includes(i) || hi - lo <= 40 && i >= lo && i <= hi : i => i <= 40);
 }
 const subjectIn = s => subjects.find(x => s === x || s.startsWith(`${x} · `)) || "";
-function explain(q, subject, lead = "Giảng giúp mình câu này") {
-  if (ctrl) return toast(BUSY);
-  setMode(false); setSubject(monOf(q, subject));
-  ask(`${lead}${q.why ? ` (đề ghi đáp án ${q.answer})` : ""}:\n${asText(q)}`);
+// EXPLAIN in app/server.py recognises these sentences
+function explain(q, subject, picked) {
+  if (ctrl) return toast(T(BUSY));
+  setMode(false); setSubject(subjectOf(q, subject));
+  ask(`${picked && picked !== q.answer ? T("I picked {k} and got it wrong, explain this question", { k: picked }) : T(TEACH_ONE)}${q.why ? ` (${T("the key says {k}", { k: q.answer })})` : ""}:\n${asText(q)}`);
 }
-// Dòng "Đề ghi đáp án" phải đứng trước đề: đứng sau thì dính vào phương án cuối, máy chủ không nhận ra câu trong tài liệu.
-// Giảng các câu sai: mỗi lần tối đa 10 câu, bấm tiếp thì sang các câu chưa giảng. wrong: [[số câu, câu, phương án đã chọn]]
+// "The key says" must come before the question: after it, the line sticks to the last option and the server no longer finds the question in the documents.
+// Explain the mistakes: at most 10 at a time, the next press takes those not explained yet. wrong: [[number, question, chosen option]]
 const TEACH = 10;
 function teachButton(wrong, subject) {
   const b = el("button", "ghost"), rest = wrong.filter(([, q]) => !q.taught), list = (rest.length ? rest : wrong).slice(0, TEACH), n = list.length;
   b.classList.add("teach"); b.renew = () => b.replaceWith(teachButton(wrong, subject));
-  b.type = "button"; b.textContent = rest.length && rest.length < wrong.length ? `Giảng tiếp ${n} câu sai` : wrong.length > TEACH ? `Giảng ${n} câu sai đầu` : wrong.length > 1 ? `Giảng ${n} câu sai` : "Giảng câu sai";
+  b.type = "button"; b.textContent = T(rest.length && rest.length < wrong.length ? "Explain {n} more mistakes" : wrong.length > TEACH ? "Explain the first {n} mistakes" : wrong.length > 1 ? "Explain {n} mistakes" : "Explain my mistake", { n });
   b.onclick = () => {
-    if (ctrl) { b.nextElementSibling?.matches(".wait") || b.after(el("span", "wait", "Mình đang trả lời câu trước, chờ xong rồi bấm lại nhé.")); return; }
+    if (ctrl) { b.nextElementSibling?.matches(".wait") || b.after(el("span", "wait", T(WAIT))); return; }
     if (!rest.length) for (const [, q] of wrong) delete q.taught;
     for (const [, q] of list) q.taught = true;
-    for (const t of document.querySelectorAll(".teach")) t.renew(); // cùng câu sai có thể nằm ở cả điểm từng phần lẫn điểm cả đề cương
+    for (const t of document.querySelectorAll(".teach")) t.renew(); // the same mistake can appear in the score of a section and of the whole set
     setMode(false); setSubject(subjectIn(subject));
-    ask(`Giảng giúp mình câu ${list.map(x => x[0]).join(", ")}: vì sao mình chọn sai, đáp án nào mới đúng`, [],
-      { sheet: list.map(([i, q, k]) => `Câu ${i}. (Đề ghi đáp án ${q.answer}, mình đã chọn ${k})\n${asText(q)}`).join("\n\n") });
+    ask(T(n > 1 ? "Explain questions {list}: why was I wrong, and which answer is right?" : "Explain question {list}: why was I wrong, and which answer is right?", { list: list.map(x => x[0]).join(", ") }), [],
+      { sheet: list.map(([i, q, k]) => `${T(NUM, { n: i })} (${T("The key says {a}, I picked {k}", { a: q.answer, k })})\n${asText(q)}`).join("\n\n") }); // PICKED in app/server.py
   };
   return b;
 }
 function startPaper(d) {
-  if (paper && !paper.graded && Object.keys(paper.picks).length && !confirm("Bạn đang làm dở một đề khác. Bỏ đề đó để làm đề này?")) return;
+  if (paper && !paper.graded && Object.keys(paper.picks).length && !confirm(T("You have another paper in progress. Drop it and start this one?"))) return;
   begin({ ...d, ai: d.items.some(q => q.why) }); setMode(true); $("main").scrollTop = 0;
 }
-const rows = new WeakMap(); // câu -> hàm vẽ lại câu đó
+const rows = new WeakMap(); // question -> function that redraws it
 const chosen = q => !!q.pick, passed = q => q.pick === q.answer;
-// Một câu trắc nghiệm: bấm phương án nào thì khoá câu và hiện đáp án ngay. Lựa chọn nằm ở q.pick nên được lưu cùng cuộc chat.
+// One question: choosing an option locks it and shows the answer. The choice is kept in q.pick, so it is saved with the chat.
 function madeItem(q, i, title, picked) {
   const li = el("li"), ul = el("ul", "opts"), out = el("div", "told"), btns = [];
   for (const [k, v] of Object.entries(q.options)) {
@@ -720,41 +728,44 @@ function madeItem(q, i, title, picked) {
   }
   const draw = () => {
     for (const b of btns) {
-      const k = b.dataset.k; b.setAttribute("aria-disabled", chosen(q)); // không dùng disabled để người dùng bàn phím không bị mất chỗ đang đứng
+      const k = b.dataset.k; b.setAttribute("aria-disabled", chosen(q)); // not "disabled", so keyboard users keep their place
       b.classList.toggle("right", chosen(q) && k === q.answer); b.classList.toggle("wrong", chosen(q) && k === q.pick && !passed(q));
     }
     out.replaceChildren(); if (!chosen(q)) return;
-    const from = el("p", "", "Nguồn: "), a = el("a", "", `${q.title}, trang ${q.page}`); a.href = q.url; a.target = "_blank"; a.rel = "noopener"; from.append(a);
-    out.append(el("p", `mark ${passed(q) ? "ok" : "no"}`, verdict(q))); if (q.why) out.append(rich("p", "", `Căn cứ: ${q.why}`)); out.append(from);
-    const acts = el("div", "acts"), b = el("button", "ghost", "Giảng câu này"); b.type = "button";
-    b.onclick = () => explain(q, title, passed(q) ? undefined : `Mình chọn ${q.pick} mà bị sai, giảng giúp mình câu này`);
-    acts.append(b, reportButton(out, () => ({ kind: "de", question: asText(q), answer: `Đáp án ${q.why ? "AI soạn" : "trong tài liệu"}: ${q.answer}. Người làm chọn: ${q.pick}`, subject: title, sources: [`${q.title}, trang ${q.page} ${q.url}`] }))); out.append(acts);
+    out.append(el("p", `mark ${passed(q) ? "ok" : "no"}`, verdict(q))); if (q.why) out.append(rich("p", "", `${T("Evidence")}: ${q.why}`)); out.append(fromLine("", q));
+    const acts = el("div", "acts"), b = el("button", "ghost", T(TEACH_ONE)); b.type = "button";
+    b.onclick = () => explain(q, title, q.pick);
+    acts.append(b, reportButton(out, () => quizReport(q, q.pick, title, q.why))); out.append(acts);
   };
   rows.set(q, draw); draw();
-  li.append(rich("p", "stem", `Câu ${i + 1}. ${q.stem}`), ul, out); return li;
+  li.append(rich("p", "stem", `${T(NUM, { n: i + 1 })} ${q.stem}`), ul, out); return li;
 }
-const verdict = q => passed(q) ? `Đúng, đáp án là ${q.answer}.` : `Sai. Bạn chọn ${q.pick}, đáp án là ${q.answer}.`;
-// Bảng điểm ở cuối: đang làm thì đếm, làm hết thì chấm thang 10
+const WRONG = "Wrong. You picked {k}, the answer is {a}.", WAIT = "I am still answering the previous question. Press again when it is done.";
+const verdict = q => passed(q) ? T("Right, the answer is {a}.", { a: q.answer }) : T(WRONG, { k: q.pick, a: q.answer });
+function fromLine(cls, q) { const p = el("p", cls, `${T("Source")}: `), a = el("a", "", T(PAGE, q)); a.href = q.url; a.target = "_blank"; a.rel = "noopener"; p.append(a); return p; }
+// reports are read by the site owner, so they are always in English
+const quizReport = (q, picked, subject, ai) => ({ kind: "quiz", question: asText(q), answer: `Key ${ai ? "written by the AI" : "in the documents"}: ${q.answer}. Picked: ${picked || "nothing"}`, subject, sources: [`${q.title}, page ${q.page} ${q.url}`] });
+const outOf10 = x => (x * 10).toLocaleString(LOCALE[lang], { maximumFractionDigits: 1 });
+// The score at the end: a count while working, a mark out of 10 when everything is done
 function tally(box, items, name, redo, host, title) {
   const done = items.filter(chosen).length, ok = items.filter(passed).length, all = done === items.length;
   box.hidden = !done; box.replaceChildren(); if (!done) return "";
-  const point = (ok / items.length * 10).toLocaleString("vi", { maximumFractionDigits: 1 });
-  const text = all ? `${name}: ${point} điểm, đúng ${ok}/${items.length} câu.` : `${name}: đã làm ${done}/${items.length} câu, đúng ${ok}.`;
-  if (all) box.append(el("p", "point", `${point} điểm`), el("p", "", `${name}: đúng ${ok}/${items.length} câu.`)); else box.append(el("p", "", text));
+  const v = { name, point: outOf10(ok / items.length), ok, done, n: items.length }, text = T(all ? "{name}: {point} points, {ok}/{n} right." : "{name}: {done}/{n} done, {ok} right.", v);
+  if (all) box.append(el("p", "point", T("{point} points", v)), el("p", "", T("{name}: {ok}/{n} right.", v))); else box.append(el("p", "", text));
   const acts = el("div", "acts"), wrong = items.filter(q => chosen(q) && !passed(q));
   if (wrong.length) acts.append(teachButton(wrong.map(q => [host.items.indexOf(q) + 1, q, q.pick]), title));
-  for (const [label, list] of [["Làm lại câu sai", wrong], ["Làm lại từ đầu", items.filter(chosen)]]) {
+  for (const [label, list] of [[T("Redo the wrong ones"), wrong], [T("Start over"), items.filter(chosen)]]) {
     if (!list.length || !all) continue;
     const b = el("button", "ghost", label); b.type = "button"; b.onclick = () => redo(list); acts.append(b);
   }
   if (acts.childElementCount) box.append(acts);
   return text;
 }
-// Thêm một câu vào đề đang hiện; đề cương thì gom theo phần, mỗi phần có điểm riêng
+// Add a question to the quiz on screen; a study set is grouped into sections, each with its own score
 function addItem(host, q, i, title) {
   if (!host.end) {
     host.items = []; host.end = el("div", "tally"); host.end.hidden = true; host.className = q.part ? "book" : "";
-    host.append(el("p", "hint", "Bấm vào phương án bạn chọn để xem đáp án. Làm hết thì có điểm ở cuối."), host.end);
+    host.append(el("p", "hint", T("Choose an option to see the answer. When all are done, your score appears at the end.")), host.end);
     if (!q.part) { host.list = el("ol", "made"); host.end.before(host.list); }
   }
   const keepPick = () => { if (conv.turns.some(t => t.quiz?.includes(q))) saveChat(conv); };
@@ -763,18 +774,18 @@ function addItem(host, q, i, title) {
     host.querySelectorAll(".part").forEach(p => p.sum()); sum(); keepPick();
     const b = host.querySelector(`.opt[aria-disabled=false]`); b?.closest("li:has(.stem)").scrollIntoView({ block: "center" }); b?.focus({ preventScroll: true });
   };
-  const sum = () => tally(host.end, host.items, q.part ? "Cả đề cương" : "Kết quả", redo, host, title);
+  const sum = () => tally(host.end, host.items, T(q.part ? "Whole set" : "Result"), redo, host, title);
   let p = null;
   if (q.part) {
     p = host.end.previousElementSibling;
     if (p.items?.[0].part !== q.part) {
       p = el("details", "part"); p.items = []; p.open = !host.items.length || !!q.why; p.list = el("ol", "made"); p.end = el("div", "tally"); p.end.hidden = true;
-      const go = el("button", "ghost", "Thi thử phần này"), items = p.items, box = p; go.type = "button"; go.title = "Làm hết rồi nộp mới chấm"; go.onclick = () => startPaper({ subject: `${title} · ${q.part}`, items });
-      p.sum = () => tally(box.end, items, "Phần này", redo, host, title);
+      const go = el("button", "ghost", T("Mock exam on this section")), items = p.items, box = p; go.type = "button"; go.title = T("Marked only after you hand it in"); go.onclick = () => startPaper({ subject: `${title} · ${q.part}`, items });
+      p.sum = () => tally(box.end, items, T("This section"), redo, host, title);
       p.append(el("summary"), go, p.list, p.end); host.end.before(p);
     }
     p.items.push(q);
-    p.firstChild.replaceChildren(`${host.querySelectorAll(".part").length}. ${q.part} `, el("span", "", `(${p.items.length} câu)`));
+    p.firstChild.replaceChildren(`${host.querySelectorAll(".part").length}. ${q.part} `, el("span", "", `(${T("{n} questions", { n: p.items.length })})`));
   }
   host.items.push(q);
   (p || host).list.append(madeItem(q, i, title, x => {
@@ -785,38 +796,38 @@ function addItem(host, q, i, title) {
 }
 function madeActions(acts, a, t) {
   if (t.quiz) {
-    const many = t.quiz.length > 40, go = el("button", "main", many ? "Thi thử 40 câu" : "Thi thử"); go.type = "button"; go.title = "Làm hết rồi nộp mới chấm";
+    const many = t.quiz.length > 40, go = el("button", "main", T(many ? "Mock exam, 40 questions" : "Mock exam")); go.type = "button"; go.title = T("Marked only after you hand it in");
     go.onclick = () => startPaper({ subject: t.title, items: many ? t.quiz.map(q => [Math.random(), q]).sort((x, y) => x[0] - y[0]).slice(0, 40).map(x => x[1]) : t.quiz });
     acts.append(go);
   }
-  const word = el("button", "ghost", "Tải file Word"), copy = el("button", "ghost", "Chép"), told = el("span"); told.setAttribute("role", "status");
+  const word = el("button", "ghost", T("Download for Word")), copy = el("button", "ghost", T("Copy")), told = el("span"); told.setAttribute("role", "status");
   word.type = copy.type = "button"; let timer = 0;
   const say = s => { clearTimeout(timer); told.textContent = s; timer = setTimeout(() => told.textContent = "", 2500); };
-  word.onclick = () => { saveWord(a, t); say("Đã tải về."); };
-  copy.onclick = async () => { try { await navigator.clipboard.writeText(t.quiz ? quizText(t) : `${t.title}\n\n${t.full}`); say("Đã chép."); } catch { say("Trình duyệt không cho chép. Bạn bôi đen rồi chép nhé."); } };
+  word.onclick = () => { saveWord(a, t); say(T("Downloaded.")); };
+  copy.onclick = async () => { try { await navigator.clipboard.writeText(t.quiz ? quizText(t) : `${t.title}\n\n${t.full}`); say(T("Copied.")); } catch { say(T(NO_COPY)); } };
   acts.append(word, copy, told);
 }
 function saveWord(a, t) {
-  const p = s => rich("p", "", s).outerHTML;
+  const p = s => rich("p", "", s).outerHTML, num = (q, i) => rich("span", "", `${T(NUM, { n: i + 1 })} ${q.stem}`).innerHTML;
   let h = `<h1>${esc(t.title)}</h1>`;
-  if (isBook(t)) h += `<p><i>Đáp án đúng in đậm và gạch chân.</i></p>` + t.quiz.map((q, i) => (q.part !== t.quiz[i - 1]?.part ? `<h2>${esc(q.part)}</h2>` : "")
-      + `<p style="page-break-after:avoid"><b>${rich("span", "", `Câu ${i + 1}. ${q.stem}`).innerHTML}</b></p>` + Object.entries(q.options).map(([k, v]) => k === q.answer ? `<p><b><u>${rich("span", "", `${k}. ${v}`).innerHTML}</u></b></p>` : p(`${k}. ${v}`)).join("")).join("")
-    + `<h2>Nguồn</h2>` + [...new Set(t.quiz.map(q => q.title))].map(p).join("");
-  else if (t.quiz) h += t.quiz.map((q, i) => `<p><b>${rich("span", "", `Câu ${i + 1}. ${q.stem}`).innerHTML}</b></p>${Object.entries(q.options).map(([k, v]) => p(`${k}. ${v}`)).join("")}`).join("")
-    + `<h2>Đáp án</h2>` + t.quiz.map((q, i) => p(`Câu ${i + 1}: ${q.answer}. ${q.why} (${q.title}, trang ${q.page})`)).join("");
-  else h += a.querySelector(".body").innerHTML.replace(/<button[^>]*>(\[\d+\])<\/button>/g, "$1") + `<h2>Nguồn</h2>` + t.sources.map(s => p(`[${s.n}] ${s.title}, trang ${s.page}`)).join("");
-  // Word đọc được MathML, chỉ cần bỏ phần chú thích LaTeX của KaTeX
-  h = h.replace(/<annotation[\s\S]*?<\/annotation>|<\/?semantics>/g, "") + `<p><i>${isBook(t) && !t.quiz.some(q => q.why) ? "Câu hỏi và đáp án lấy từ tài liệu của trường, tài liệu có thể sai." : "AI soạn từ tài liệu của trường, có thể sai."} Hãy đối chiếu với tài liệu trước khi học thuộc.</i></p>`;
+  if (isBook(t)) h += `<p><i>${T("Correct answers are bold and underlined.")}</i></p>` + t.quiz.map((q, i) => (q.part !== t.quiz[i - 1]?.part ? `<h2>${esc(q.part)}</h2>` : "")
+      + `<p style="page-break-after:avoid"><b>${num(q, i)}</b></p>` + Object.entries(q.options).map(([k, v]) => k === q.answer ? `<p><b><u>${rich("span", "", `${k}. ${v}`).innerHTML}</u></b></p>` : p(`${k}. ${v}`)).join("")).join("")
+    + `<h2>${T("Sources")}</h2>` + [...new Set(t.quiz.map(q => q.title))].map(p).join("");
+  else if (t.quiz) h += t.quiz.map((q, i) => `<p><b>${num(q, i)}</b></p>${Object.entries(q.options).map(([k, v]) => p(`${k}. ${v}`)).join("")}`).join("")
+    + `<h2>${T("Answers")}</h2>` + t.quiz.map((q, i) => p(`${T(NUM, { n: i + 1 })} ${q.answer}. ${q.why} (${T(PAGE, q)})`)).join("");
+  else h += a.querySelector(".body").innerHTML.replace(/<button[^>]*>(\[\d+\])<\/button>/g, "$1") + `<h2>${T("Sources")}</h2>` + t.sources.map(s => p(`[${s.n}] ${T(PAGE, s)}`)).join("");
+  // Word reads MathML; only KaTeX's LaTeX annotation has to go
+  h = h.replace(/<annotation[\s\S]*?<\/annotation>|<\/?semantics>/g, "") + `<p><i>${isBook(t) && !t.quiz.some(q => q.why) ? T("The questions and answers come from the school's documents, which may contain mistakes.") : T("Written by AI from the school's documents, so it may contain mistakes.")} ${T("Check against the documents before you memorise it.")}</i></p>`;
   const doc = `<html xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(t.title)}</title><style>body{font:12pt/1.4 "Times New Roman",serif}h1{font-size:16pt}h2{font-size:14pt}h3{font-size:13pt}p{margin:0 0 6pt}</style></head><body>${h}</body></html>`;
   const l = el("a"); l.href = URL.createObjectURL(new Blob(["\ufeff", doc], { type: "application/msword" }));
-  l.download = `${(isBook(t) ? "Đề cương trắc nghiệm " : t.quiz ? "Trắc nghiệm " : "Đề cương ") + t.title.replace(/[\\/:*?"<>|]+/g, " ").slice(0, 80)}.doc`; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 30000);
+  l.download = `${T(isBook(t) ? "Study set" : t.quiz ? "Quiz" : "Outline") + " " + t.title.replace(/[\\/:*?"<>|]+/g, " ").slice(0, 80)}.doc`; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 30000);
 }
 function reportButton(host, data) {
-  const b = el("button", "ghost", "Báo sai"); b.type = "button"; b.setAttribute("aria-expanded", "false");
+  const b = el("button", "ghost", T("Report a mistake")); b.type = "button"; b.setAttribute("aria-expanded", "false");
   let f = null;
   b.onclick = () => {
     if (f) { f.remove(); f = null; b.setAttribute("aria-expanded", "false"); return; }
-    f = el("form", "report"); const l = el("label", "", "Sai ở đâu? Không ghi cũng được."), t = el("textarea"), s = el("button", "ghost", "Gửi báo sai"), n = el("p", "", "Câu hỏi và câu trả lời này sẽ được lưu lại để sửa. Không lưu tên hay ảnh của bạn.");
+    f = el("form", "report"); const l = el("label", "", T("What is wrong? You can leave this empty.")), t = el("textarea"), s = el("button", "ghost", T("Send report")), n = el("p", "", T("This question and answer will be saved so they can be fixed. Your name and images are not saved."));
     t.rows = 2; t.maxLength = 1000; t.id = `r${Math.random().toString(36).slice(2)}`; l.htmlFor = t.id; s.type = "submit"; n.setAttribute("role", "status");
     f.append(l, t, n, s); host.append(f); b.setAttribute("aria-expanded", "true"); t.focus();
     f.onsubmit = async e => {
@@ -825,18 +836,19 @@ function reportButton(host, data) {
       try {
         const r = await fetch("/api/report", { method: "POST", headers: headers(), body: JSON.stringify({ ...d, note: t.value.trim() }) });
         if (!r.ok) throw new Error(await fail(r));
-        const ok = el("p", "", "Đã ghi lại, cảm ơn bạn."); ok.setAttribute("role", "status"); ok.tabIndex = -1; f.replaceWith(ok); ok.focus(); b.remove();
-      } catch (x) { s.disabled = false; n.className = "err"; n.textContent = x instanceof TypeError ? "Chưa nối được tới máy chạy chatbot. Bạn chờ một chút rồi thử lại nhé." : x.message; }
+        const ok = el("p", "", T("Saved, thank you.")); ok.setAttribute("role", "status"); ok.tabIndex = -1; f.replaceWith(ok); ok.focus(); b.remove();
+      } catch (x) { s.disabled = false; n.className = "err"; n.textContent = x instanceof TypeError ? T(NO_LINK) : x.message; }
     };
   };
   return b;
 }
 
+const NO_LINK = "Cannot reach the computer that runs the chatbot. Wait a moment, then try again.";
 async function ask(q, shots = [], { think = false, before = null, make = null, sheet = "" } = {}) {
   const back = () => { if (!before) { $("box").value = q; pics = shots; drawPics(); } }, subject = $("subject").value;
   $("intro").hidden = true;
   const id = ++turn, main = $("main"), c = conv, past = before ? c.turns.slice(0, c.turns.indexOf(before)) : c.turns;
-  const mine = bubble(q, shots, think, true), a = el("article", "a"), st = el("p", "status", "Đang gửi…");
+  const mine = bubble(q, shots, think, true), a = el("article", "a"), st = el("p", "status", T("Sending…"));
   a.append(st); $("log").append(mine, a); mine.scrollIntoView({ block: "start" });
   const me = ctrl = new AbortController(); busy(true);
   let full = "", done = null, read = "", note = null, title = "", tip = "", quiz = null, list = null;
@@ -851,7 +863,7 @@ async function ask(q, shots = [], { think = false, before = null, make = null, s
     const r = await fetch("/api/chat", { method: "POST", headers: headers(), signal: me.signal,
       body: JSON.stringify({ question: q, subject: subject || null, think, history: past.flatMap(said).slice(-6), images: shots, ...make,
         sheet: shots.length ? "" : sheet || sheetOf(past.findLast(t => t.read || t.quiz || t.sheet), q).slice(0, 30000) }) });
-    if (r.status === 401) { gate("Mã truy cập đã thay đổi, bạn nhập lại nhé."); back(); mine.remove(); a.remove(); return; }
+    if (r.status === 401) { gate(T("The access code has changed, please enter it again.")); back(); mine.remove(); a.remove(); return; }
     if (!r.ok) throw new Error(await fail(r));
     const rd = r.body.pipeThrough(new TextDecoderStream()).getReader(); let buf = "";
     for (;;) {
@@ -873,26 +885,27 @@ async function ask(q, shots = [], { think = false, before = null, make = null, s
       }
       if (full) draw();
     }
-    if (!done) throw new Error("Kết nối bị ngắt giữa chừng, câu trả lời có thể chưa đủ.");
+    if (!done) throw new Error(T("The connection was cut, so the answer may be incomplete."));
     if (full || !quiz) draw();
     st.remove();
     const t = { q, shots, full, read, subject, think, kind: done.kind, sources: done.sources || [], ...(sheet && { sheet }), ...(title && { title }), ...(tip && { tip }), ...(quiz && { quiz }) };
     finish(a, t, id); c.turns.push(t); c.at = Date.now();
-    c.title ||= (q || read.replace(/[*#$]/g, "")).replace(/\s+/g, " ").trim().slice(0, 80) || "Ảnh đã gửi";
+    c.title ||= (q || read.replace(/[*#$]/g, "")).replace(/\s+/g, " ").trim().slice(0, 80) || T("Image sent");
     saveChat(c); try { sessionStorage.setItem("chat", c.id); } catch {}
-    $("live").textContent = "Đã trả lời xong.";
+    $("live").textContent = T("The answer is ready.");
   } catch (e) {
     if (me !== ctrl && me.signal.aborted) return;
     st.remove();
     if (!full && !quiz) a.replaceChildren(...note ? [note] : []);
-    if (quiz && conv === c) { // bấm Dừng giữa chừng thì vẫn giữ các câu đã soạn
-      const t = { q, shots, full, read, subject, think, kind: "soan", sources: [], title, tip, quiz };
+    if (quiz && conv === c) { // after pressing Stop, the questions written so far are kept
+      const t = { q, shots, full, read, subject, think, kind: "made", sources: [], title, tip, quiz };
       finish(a, t, id); c.turns.push(t); c.at = Date.now(); c.title ||= q.slice(0, 80); saveChat(c);
     }
-    a.append(el("p", "err", me.signal.aborted ? "Đã dừng." : e instanceof TypeError ? ["localhost", "127.0.0.1"].includes(location.hostname) ? "Chatbot trên máy này đang tắt hoặc đang khởi động. Mở CHAY-CHATBOT.bat, chờ khoảng 15 giây rồi gửi lại." : "Không nối được tới máy chạy chatbot. Có thể máy đó đang tắt, hoặc mạng của bạn bị ngắt. Bạn thử lại sau nhé." : e.message));
-    if (!quiz && conv === c) { // gửi lại đúng câu này, khỏi phải gõ lại
-      const w = el("div", "acts"), b = el("button", "ghost", me.signal.aborted ? "Hỏi lại câu này" : "Thử lại"); b.type = "button";
-      b.onclick = () => { if (ctrl) return toast(BUSY); mine.remove(); a.remove(); setSubject(subject); ask(q, shots, { think, before, make, sheet }); }; w.append(b); a.append(w);
+    a.append(el("p", "err", me.signal.aborted ? T("Stopped.") : e instanceof TypeError ? T(["localhost", "127.0.0.1"].includes(location.hostname) ? "The chatbot on this computer is off or still starting. Open START-CHATBOT.bat, wait about 15 seconds, then send again."
+      : "Cannot reach the computer that runs the chatbot. It may be off, or your network is down. Please try again later.") : e.message));
+    if (!quiz && conv === c) { // send the same question again without retyping it
+      const w = el("div", "acts"), b = el("button", "ghost", T(me.signal.aborted ? "Ask this again" : "Try again")); b.type = "button";
+      b.onclick = () => { if (ctrl) return toast(T(BUSY)); mine.remove(); a.remove(); setSubject(subject); ask(q, shots, { think, before, make, sheet }); }; w.append(b); a.append(w);
     }
   } finally { if (ctrl === me) { ctrl = null; busy(false); } }
 }
@@ -905,28 +918,30 @@ $("ask").addEventListener("submit", e => {
 });
 $("box").addEventListener("keydown", e => {
   if (e.key !== "Enter" || e.shiftKey) return;
-  if (e.isComposing || e.keyCode === 229 || touch) return; // đang gõ dở dấu tiếng Việt; trên điện thoại phím Enter là xuống dòng
+  if (e.isComposing || e.keyCode === 229 || touch) return; // a Vietnamese keyboard is still composing; on phones Enter starts a new line
   e.preventDefault();
-  if (ctrl) return toast(BUSY);
+  if (ctrl) return toast(T(BUSY));
   $("ask").requestSubmit();
 });
-$("box").addEventListener("input", e => { if (e.target.value.length >= e.target.maxLength) toast("Mỗi lần gửi tối đa 12.000 chữ, phần sau đã bị cắt. Bạn chia đề ra gửi nhiều lần nhé."); });
+$("box").addEventListener("input", e => { if (e.target.value.length >= e.target.maxLength) toast(T("A message holds at most 12,000 characters and the rest was cut. Split the paper into several messages.")); });
 $("samples").addEventListener("click", e => { const b = e.target.closest("button"); if (b && !ctrl) ask(b.textContent); });
 $("doors").addEventListener("click", e => {
   const go = e.target.closest("button")?.dataset.go; if (!go) return;
   if (go === "pic") $("file").click(); else if (go === "exam" || go === "again") { setMode(true); $("main").scrollTop = 0; } else openCompose(undefined, go);
 });
 
-// Hộp soạn bài
-const makeF = $("composeForm");
+// Create dialog
+const makeF = $("composeForm"), PICK_FIRST = "Choose a subject first.";
 function drawCompose() {
-  const kind = makeF.kind.value, quiz = kind === "quiz", mon = $("mSubject").value, have = books[mon] || 0; $("mCount").hidden = !quiz; $("mAll").hidden = kind !== "book";
-  $("mTime").textContent = kind === "book" ? (!mon ? "Chọn môn để xem có bao nhiêu câu."
-      : have >= 20 ? `Môn này có ${have} câu sẵn đáp án, chia theo từng phần, có ngay.` : "Môn này chưa có đủ câu sẵn đáp án nên AI soạn khoảng 20 câu, mất 3 đến 5 phút. Soạn xong được lưu lại, lần sau có ngay.")
-    : `Mất khoảng ${quiz ? { 5: "40 giây", 10: "1 đến 2 phút", 20: "2 đến 3 phút" }[makeF.n.value] : "1 phút"}. ${quiz ? "AI đặt câu từ tài liệu rồi tự soát, câu nào không chắc thì bỏ." : "AI tóm ý từ tài liệu, có ghi số trang để bạn kiểm tra."}`;
+  const kind = makeF.kind.value, quiz = kind === "quiz", subject = $("mSubject").value, have = books[subject] || 0; $("mCount").hidden = !quiz; $("mAll").hidden = kind !== "book";
+  $("mTime").textContent = kind === "book" ? T(!subject ? "Choose a subject to see how many questions there are."
+      : have >= 20 ? "This subject has {n} questions with answers, sorted into sections and ready now." : "This subject does not have enough questions with answers yet, so the AI writes about 20, which takes 3 to 5 minutes. They are saved, so next time they are ready at once.", { n: have })
+    : `${T(quiz ? { 5: "Takes about 40 seconds.", 10: "Takes about 1 to 2 minutes.", 20: "Takes about 2 to 3 minutes." }[makeF.n.value] : "Takes about 1 minute.")} ${T(quiz ? "The AI writes questions from the documents, checks them and drops any it is not sure of." : "The AI sums up the documents and gives page numbers so you can check.")}`
+      + (lang === "en" ? ` ${T("The content is in Vietnamese, like the exam.")}` : "");
 }
-function setMSubject(s) { const b = $("mSubject"); b.value = s; b.textContent = s || "Bấm để chọn môn"; b.setAttribute("aria-label", `Môn: ${s || "chưa chọn"}`); $("composeErr").hidden = true; drawCompose(); }
-$("mSubject").addEventListener("click", async () => { const s = await pickMon({ now: $("mSubject").value, count: makeF.kind.value === "book" ? books : null }); if (s !== null) setMSubject(s); });
+const subjectName = s => T("Subject: {name}", { name: s || T("not chosen") });
+function setMSubject(s) { const b = $("mSubject"); b.value = s; b.textContent = s || T("Click to choose a subject"); b.setAttribute("aria-label", subjectName(s)); $("composeErr").hidden = true; drawCompose(); }
+$("mSubject").addEventListener("click", async () => { const s = await pickSubject({ now: $("mSubject").value, count: makeF.kind.value === "book" ? books : null }); if (s !== null) setMSubject(s); });
 function openCompose(subject = $("subject").value, kind = "") {
   if (kind) makeF.kind.value = kind;
   setMSubject(subject); $("compose").showModal(); $("mSubject").focus();
@@ -938,13 +953,14 @@ $("mCancel").addEventListener("click", () => $("compose").close());
 makeF.addEventListener("submit", e => {
   e.preventDefault();
   const err = (m, f) => { $("composeErr").textContent = m; $("composeErr").hidden = false; f.focus(); }, topic = $("mTopic").value.trim();
-  if (ctrl) return err("Mình đang trả lời câu trước, chờ xong rồi bấm lại nhé.", makeF.querySelector("[type=submit]"));
+  if (ctrl) return err(T(WAIT), makeF.querySelector("[type=submit]"));
   const s = $("mSubject").value;
-  if (!s && makeF.kind.value === "book") return err("Bạn chọn môn trước nhé.", $("mSubject"));
-  if (!s && (!topic || /^(chương|chuong|phần|bài)\s*\S+$/i.test(topic))) return err(topic ? "Bạn chọn môn để mình biết chương của môn nào nhé." : "Bạn chọn môn hoặc ghi chủ đề nhé.", $("mSubject"));
+  if (!s && makeF.kind.value === "book") return err(T(PICK_FIRST), $("mSubject"));
+  if (!s && (!topic || /^(chương|chuong|phần|bài|chapter|part|unit)\s*\S+$/i.test(topic))) return err(T(topic ? "Choose a subject so I know which one the chapter belongs to." : "Choose a subject or type a topic."), $("mSubject"));
   const kind = makeF.kind.value, n = +(kind === "book" ? makeF.all : makeF.n).value;
   setSubject(s); $("compose").close(); $("mTopic").value = ""; if (document.body.classList.contains("quizzing")) setMode(false);
-  ask(`Soạn ${{ quiz: `${n} câu trắc nghiệm`, outline: "đề cương ôn tập", book: `đề cương trắc nghiệm${n ? ` ${n} câu` : ""}` }[kind]}${s ? ` môn ${s}` : ""}${topic ? `${!s ? " về" : /^(chương|chuong|phần|bài)\s/i.test(topic) ? "," : ", phần"} ${topic}` : ""}`, [], { make: { make: kind, topic, n } });
+  const what = T({ quiz: "Make a quiz of {n} questions", outline: "Write a revision outline", book: n ? "Make a study set of {n} questions" : "Make a study set" }[kind], { n });
+  ask(what + (s ? T(" for {name}", { name: s }) : "") + (topic ? T(s ? ", topic: {topic}" : " about {topic}", { topic }) : ""), [], { make: { make: kind, topic, n } });
 });
 $("log").addEventListener("click", e => {
   const b = e.target.closest(".cite"), d = b && $(b.dataset.ref);
@@ -963,32 +979,32 @@ function show(c) {
   try { c.turns.length ? sessionStorage.setItem("chat", c.id) : sessionStorage.removeItem("chat"); } catch {}
   setMode(false); $("main").scrollTop = $("main").scrollHeight;
 }
-async function reopen() { // tải lại trang thì mở đúng cuộc chat đang xem
+async function reopen() { // after a reload, open the chat that was on screen
   try { const id = sessionStorage.getItem("chat"), c = id && await box("readonly", s => s.get(id)); if (c) show(c); } catch {}
 }
 const fresh = () => { show(newConv()); $("box").focus(); };
 $("reset").addEventListener("click", fresh);
 
-// Ngăn kéo lịch sử
+// History drawer
 const drawer = $("drawer"), slide = $("slide");
 let shown = false;
 async function drawChats() {
-  let list = []; try { list = await allChats(); } catch { $("histNote").textContent = "Trình duyệt này không cho lưu lịch sử."; }
-  const when = new Intl.DateTimeFormat("vi", { dateStyle: "short", timeStyle: "short" });
+  let list = []; try { list = await allChats(); } catch { $("histNote").textContent = T("This browser does not allow saving history."); }
+  const when = new Intl.DateTimeFormat(LOCALE[lang], { dateStyle: "short", timeStyle: "short" });
   $("chats").replaceChildren(...list.map(c => {
     const li = el("li", c.id === conv.id ? "now" : ""), o = el("button", "open"), x = el("button", "icon", "×");
     o.type = x.type = "button"; o.append(el("span", "", c.title), el("small", "", when.format(c.at))); if (c.id === conv.id) o.setAttribute("aria-current", "true");
-    x.setAttribute("aria-label", `Xoá cuộc chat ${c.title}`);
+    x.setAttribute("aria-label", T("Delete the chat {title}", c));
     o.onclick = () => { if (c.id !== conv.id || document.body.classList.contains("quizzing")) c.id === conv.id ? setMode(false) : show(c); closeDrawer(); };
     x.onclick = async () => {
-      if (!confirm(`Xoá cuộc chat "${c.title}"? Xoá rồi không lấy lại được.`)) return;
+      if (!confirm(T("Delete the chat \"{title}\"? This cannot be undone.", c))) return;
       await box("readwrite", s => s.delete(c.id)); if (c.id === conv.id) show(newConv());
       await drawChats(); $("shut").focus();
     };
     li.append(o, x); return li;
   }));
   $("wipe").hidden = !list.length;
-  if (!list.length) $("chats").append(el("li", "status", "Chưa có cuộc chat nào."));
+  if (!list.length) $("chats").append(el("li", "status", T("No chats yet.")));
 }
 async function openDrawer() {
   await drawChats(); shown = false; drawer.showModal();
@@ -1000,7 +1016,7 @@ async function openDrawer() {
 }
 function closeDrawer() {
   slide.scrollTo({ left: slide.offsetWidth, behavior: "auto" });
-  setTimeout(() => { if (drawer.open) { shown = false; drawer.close(); } }, 600); // máy chậm có thể không chạy hết hiệu ứng trượt
+  setTimeout(() => { if (drawer.open) { shown = false; drawer.close(); } }, 600); // a slow device may not finish the slide animation
 }
 slide.addEventListener("scroll", () => drawer.style.setProperty("--dim", Math.max(0, 1 - slide.scrollLeft / $("sheet").offsetWidth)));
 new IntersectionObserver(es => {
@@ -1015,18 +1031,18 @@ $("menu").addEventListener("click", openDrawer);
 $("shut").addEventListener("click", closeDrawer);
 $("fresh").addEventListener("click", () => { closeDrawer(); fresh(); });
 $("wipe").addEventListener("click", async () => {
-  if (!confirm("Xoá tất cả cuộc chat trên trình duyệt này? Xoá rồi không lấy lại được.")) return;
+  if (!confirm(T("Delete every chat in this browser? This cannot be undone."))) return;
   await box("readwrite", s => s.clear()); show(newConv()); await drawChats(); $("shut").focus();
 });
 
-// Luyện đề. Bài đang làm được giữ lại khi lỡ tải lại trang.
+// Practice. A paper in progress survives a reload.
 let paper = null;
 try { paper = JSON.parse(store.get("paper") || "null"); } catch {}
 const keep = () => store.set("paper", JSON.stringify(paper));
 function setMode(on) {
   document.body.classList.toggle("quizzing", on);
   for (const [b, now] of [[$("tabAsk"), !on], [$("mode"), on]]) now ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
-  $("mode").textContent = "Luyện đề"; $("mode").classList.remove("call"); $("toast").hidden = true; tick();
+  $("mode").textContent = T("Practice"); $("mode").classList.remove("call"); $("toast").hidden = true; tick();
   if (on) drawQuiz();
 }
 $("mode").addEventListener("click", () => { setMode(true); $("main").scrollTop = 0; });
@@ -1039,25 +1055,25 @@ function drawQuiz() {
   const { items, picks, graded } = paper, ol = el("ol", graded ? "graded" : ""); ol.id = "paper";
   if (graded) {
     const wrong = items.filter((q, i) => picks[i] !== q.answer), right = items.length - wrong.length, s = el("div"); s.id = "score"; s.tabIndex = -1;
-    if (paper.auto) s.append(el("p", "late", "Hết giờ nên bài được nộp tự động."));
-    s.append(el("h2", "big", `${(right / items.length * 10).toLocaleString("vi", { maximumFractionDigits: 1 })} điểm`),
-      el("p", "", `Đúng ${right}/${items.length} câu${paper.mins ? `, làm trong ${lasted(paper.used)} trên ${paper.mins} phút` : ""}. ${paper.name || paper.subject}.`),
-      el("p", "", `${paper.ai ? "Đề và đáp án do AI soạn từ tài liệu" : "Chấm theo đáp án ghi trong tài liệu"}, nếu thấy vô lý thì bấm Báo sai.`));
-    if (paper.note) s.append(el("p", "", [paper.out ? `${paper.out} câu đã đúng đủ ${RIGHT_AGAIN} lần nên ra khỏi sổ.` : "", wrongs.length ? `Sổ còn ${wrongs.length} câu.` : "Sổ câu sai đã trống."].join(" ").trim()));
-    else if (wrong.some(q => picks[items.indexOf(q)])) s.append(el("p", "", "Các câu chọn sai đã được ghi vào Sổ câu sai để bạn ôn lại."));
-    const acts = el("div", "acts"), again = el("button", "ghost", `Làm lại ${wrong.length} câu sai`), next = el("button", "main", paper.note ? "Về trang Luyện đề" : "Làm đề khác");
+    if (paper.auto) s.append(el("p", "late", T("Time ran out, so the paper was handed in automatically.")));
+    s.append(el("h2", "big", T("{point} points", { point: outOf10(right / items.length) })),
+      el("p", "", `${T(paper.mins ? "{ok}/{n} right, in {time} out of {m} minutes." : "{ok}/{n} right.", { ok: right, n: items.length, time: lasted(paper.used), m: paper.mins })} ${paper.name || paper.subject}.`),
+      el("p", "", T(paper.ai ? "The AI wrote the questions and answers from the documents. If one looks wrong, press Report a mistake." : "Marked with the answers given in the documents. If one looks wrong, press Report a mistake.")));
+    if (paper.note) s.append(el("p", "", [paper.out ? T("Right {k} times, so out of the notebook: {n}.", { n: paper.out, k: RIGHT_AGAIN }) : "", wrongs.length ? T("{n} questions left in the notebook.", { n: wrongs.length }) : T("The mistakes notebook is empty.")].join(" ").trim()));
+    else if (wrong.some(q => picks[items.indexOf(q)])) s.append(el("p", "", T("The ones you got wrong are in the mistakes notebook for later.")));
+    const acts = el("div", "acts"), again = el("button", "ghost", T("Redo {n} wrong questions", { n: wrong.length })), next = el("button", "main", T(paper.note ? "Back to Practice" : "Another paper"));
     again.type = next.type = "button";
     again.onclick = () => begin({ ...paper, items: wrong, mins: 0 });
     next.onclick = () => { paper = null; keep(); drawQuiz(); $("main").scrollTop = 0; };
     const missed = items.map((q, i) => [i + 1, q, picks[i]]).filter(([, q, k]) => k && k !== q.answer);
     acts.append(next); if (missed.length) acts.append(teachButton(missed, paper.subject)); if (wrong.length) acts.append(again); s.append(acts); drawParts(s); box.append(s);
   } else {
-    const quit = el("button", "ghost", "Bỏ đề này"); quit.type = "button";
-    quit.onclick = () => { if (!Object.keys(picks).length || confirm("Bỏ đề đang làm?")) { paper = null; keep(); drawQuiz(); } };
-    box.append(el("h2", "", `${paper.name || paper.subject}, ${items.length} câu${paper.mins ? `, ${paper.mins} phút` : ""}`), quit);
+    const quit = el("button", "ghost", T("Drop this paper")); quit.type = "button";
+    quit.onclick = () => { if (!Object.keys(picks).length || confirm(T("Drop the paper you are working on?"))) { paper = null; keep(); drawQuiz(); } };
+    box.append(el("h2", "", [paper.name || paper.subject, T("{n} questions", { n: items.length }), paper.mins && T("{n} minutes", { n: paper.mins })].filter(Boolean).join(", ")), quit);
   }
   items.forEach((q, i) => {
-    const li = el("li"), f = el("fieldset"); f.append(rich("legend", "", `Câu ${i + 1}. ${q.stem}`));
+    const li = el("li"), f = el("fieldset"); f.append(rich("legend", "", `${T(NUM, { n: i + 1 })} ${q.stem}`));
     for (const [k, v] of Object.entries(q.options)) {
       const l = el("label", "pick"), r = el("input"); r.type = "radio"; r.name = `q${i}`; r.value = k; r.checked = picks[i] === k; r.disabled = graded;
       r.onchange = () => { picks[i] = k; keep(); count(); };
@@ -1067,15 +1083,15 @@ function drawQuiz() {
     li.append(f);
     if (graded) {
       const ok = picks[i] === q.answer;
-      li.append(el("p", `mark ${ok ? "ok" : "no"}`, ok ? "Đúng" : picks[i] ? `Sai. Bạn chọn ${picks[i]}, đáp án là ${q.answer}.` : `Chưa làm. Đáp án là ${q.answer}.`));
-      if (q.why) li.append(rich("p", "from", `Căn cứ: ${q.why}`));
-      const from = el("p", "from", "Nguồn: "), a = el("a", "", `${q.title}, trang ${q.page}`); a.href = q.url; a.target = "_blank"; a.rel = "noopener"; from.append(a); li.append(from);
-      const acts = el("div", "acts"), why = el("button", "ghost", "Giảng câu này"); why.type = "button";
-      why.onclick = () => explain(q, paper.subject, ok || !picks[i] ? undefined : `Mình chọn ${picks[i]} mà bị sai, giảng giúp mình câu này`);
-      acts.append(why, reportButton(li, () => ({ kind: "de", question: asText(q), answer: `Đáp án ${paper.ai ? "AI soạn" : "trong tài liệu"}: ${q.answer}. Người làm chọn: ${picks[i] || "chưa làm"}`, subject: monOf(q, paper.subject), sources: [`${q.title}, trang ${q.page} ${q.url}`] })));
-      if (paper.note && !ok) { // tài liệu ghi sai đáp án thì câu đó không bao giờ tự ra khỏi sổ
-        const off = el("button", "ghost", "Bỏ khỏi sổ"); off.type = "button";
-        off.onclick = async () => { try { await sai("readwrite", s => s.delete(saiKey(q))); } catch {} await loadWrongs(); const t = el("span", "wait", "Đã bỏ khỏi sổ."); t.setAttribute("role", "status"); off.replaceWith(t); };
+      li.append(el("p", `mark ${ok ? "ok" : "no"}`, ok ? T("Right") : T(picks[i] ? WRONG : "Not answered. The answer is {a}.", { k: picks[i], a: q.answer })));
+      if (q.why) li.append(rich("p", "from", `${T("Evidence")}: ${q.why}`));
+      li.append(fromLine("from", q));
+      const acts = el("div", "acts"), why = el("button", "ghost", T(TEACH_ONE)); why.type = "button";
+      why.onclick = () => explain(q, paper.subject, picks[i]);
+      acts.append(why, reportButton(li, () => quizReport(q, picks[i], subjectOf(q, paper.subject), paper.ai)));
+      if (paper.note && !ok) { // when the documents give a wrong key, the question would never leave the notebook by itself
+        const off = el("button", "ghost", T("Remove from notebook")); off.type = "button";
+        off.onclick = async () => { try { await mistakes("readwrite", s => s.delete(mistakeKey(q))); } catch {} await loadWrongs(); const t = el("span", "wait", T("Removed from the notebook.")); t.setAttribute("role", "status"); off.replaceWith(t); };
         acts.append(off);
       }
       li.append(acts);
@@ -1084,14 +1100,14 @@ function drawQuiz() {
   });
   box.append(ol); count();
 }
-function count() { if (paper) $("count").textContent = `Đã làm ${Object.keys(paper.picks).length}/${paper.items.length}`; }
-const WARN = [5, 1]; // còn mấy phút thì đọc cho người dùng trình đọc màn hình
+function count() { if (paper) $("count").textContent = T("{done}/{n} done", { done: Object.keys(paper.picks).length, n: paper.items.length }); }
+const WARN = [5, 1]; // minutes left at which screen readers are told
 function begin(d) {
   const { auto, out, used, ...rest } = d, now = Date.now();
   paper = { ...rest, picks: {}, graded: false, start: now, mins: d.mins || 0, end: d.mins ? now + d.mins * 60000 : 0 }; keep(); drawQuiz(); $("main").scrollTop = 0; tick();
 }
-const lasted = ms => { const s = Math.round(ms / 1000), m = Math.floor(s / 60); return [m && `${m} phút`, (s % 60 || !m) && `${s % 60} giây`].filter(Boolean).join(" "); };
-// Đồng hồ tính theo giờ kết thúc nên tải lại trang, đổi thẻ hay sang phần Hỏi bài thì vẫn chạy đúng
+const lasted = ms => { const s = Math.round(ms / 1000), m = Math.floor(s / 60); return [m && T("{n} minutes", { n: m }), (s % 60 || !m) && T("{n} seconds", { n: s % 60 })].filter(Boolean).join(" "); };
+// The clock counts to a fixed end time, so it stays right after a reload, in another tab or on the Ask page
 let warned = 0;
 function tick() {
   const on = !!paper?.end && !paper.graded, quizzing = document.body.classList.contains("quizzing"); $("clock").hidden = !on;
@@ -1099,89 +1115,95 @@ function tick() {
   const left = paper.end - Date.now(); if (left <= 0) return grade(true);
   const s = Math.ceil(left / 1000), text = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`, near = WARN.filter(m => s <= m * 60 && m < paper.mins).at(-1) || 0;
   $("clock").textContent = text; $("clock").classList.toggle("low", s <= 60);
-  if (!quizzing) $("mode").textContent = `Luyện đề ${text}`;
-  if (near !== warned) { warned = near; if (near) $("live").textContent = `Còn ${near} phút làm bài.`; }
+  if (!quizzing) $("mode").textContent = `${T("Practice")} ${text}`;
+  if (near !== warned) { warned = near; if (near) $("live").textContent = T("{n} minutes left.", { n: near }); }
 }
 async function grade(auto) {
   const p = paper, done = p.items.map((q, i) => [q, p.picks[i]]).filter(([, k]) => k);
-  Object.assign(p, { graded: true, auto: !!auto, used: Math.min(Date.now() - p.start, (p.mins || Infinity) * 60000) }); keep(); tick(); // đánh dấu trước, để đồng hồ không nộp hai lần
+  Object.assign(p, { graded: true, auto: !!auto, used: Math.min(Date.now() - p.start, (p.mins || Infinity) * 60000) }); keep(); tick(); // marked first, so the clock does not hand it in twice
   const out = await jot(done, p.subject); if (paper !== p) return;
   if (p.note) p.out = out; keep();
   if (document.body.classList.contains("quizzing")) { drawQuiz(); $("main").scrollTop = 0; $("score").focus(); }
-  else { $("mode").textContent = "Xem điểm"; $("mode").classList.add("call"); $("live").textContent = "Hết giờ làm bài, đề đã được nộp. Bấm nút Xem điểm ở đầu trang."; }
+  else { $("mode").textContent = T("See score"); $("mode").classList.add("call"); $("live").textContent = T("Time is up and the paper was handed in. Press See score at the top of the page."); }
 }
 $("submitQuiz").addEventListener("click", () => {
   const left = paper.items.length - Object.keys(paper.picks).length;
-  if (left && !confirm(`Còn ${left} câu chưa làm. Nộp luôn?`)) { document.querySelectorAll("#paper > li")[paper.items.findIndex((_, i) => !paper.picks[i])]?.scrollIntoView({ block: "start" }); return; }
-  if (!paper.graded) grade(); // hộp hỏi mở lâu quá thì đồng hồ đã nộp rồi
+  if (left && !confirm(T("Not answered yet: {n}. Hand in anyway?", { n: left }))) { document.querySelectorAll("#paper > li")[paper.items.findIndex((_, i) => !paper.picks[i])]?.scrollIntoView({ block: "start" }); return; }
+  if (!paper.graded) grade(); // if the dialog stayed open too long, the clock has already handed it in
 });
-// Điểm theo từng phần của môn, phần yếu nhất đứng đầu
+// Score for each section of the subject, weakest first
 function drawParts(s) {
   const by = new Map();
   paper.items.forEach((q, i) => { if (!q.part) return; const p = by.get(q.part) || [0, 0]; p[0] += paper.picks[i] === q.answer; p[1]++; by.set(q.part, p); });
   if (by.size < 2) return;
   const list = [...by].sort(([, a], [, b]) => a[0] / a[1] - b[0] / b[1] || b[1] - a[1]), ul = el("ul", "parts"), more = el("ul", "parts"), [weak, w] = list[0], err = el("p", "err"); err.setAttribute("role", "alert"); err.hidden = true;
   for (const [name, [ok, n]] of list) {
-    const li = el("li"); li.append(el("span", "", name), el("b", "", `đúng ${ok}/${n}`));
+    const li = el("li"); li.append(el("span", "", name), el("b", "", T("{ok}/{n} right", { ok, n })));
     if (ok < n && practice[paper.subject]) {
-      const b = el("button", "ghost", "Ôn phần này"); b.type = "button"; b.setAttribute("aria-label", `Ôn phần ${name}`);
+      const b = el("button", "ghost", T("Revise this")); b.type = "button"; b.setAttribute("aria-label", T("Revise this: {name}", { name }));
       b.onclick = async () => { b.disabled = true; err.hidden = true; try { begin(await getPaper({ subject: paper.subject, n: 20, part: name })); } catch (x) { b.disabled = false; err.hidden = false; err.textContent = x.message; } };
       li.append(b);
     }
     (list.length > 6 && ul.childElementCount === 5 ? more : ul).append(li);
   }
-  s.append(el("h3", "", w[0] < w[1] ? `Nên ôn trước: ${weak}` : "Phần nào bạn cũng đúng hết"), ul);
-  if (more.childElementCount) { const d = el("details", "read"); d.append(el("summary", "", `Xem ${more.childElementCount} phần còn lại`), more); s.append(d); }
+  s.append(el("h3", "", w[0] < w[1] ? T("Revise first: {name}", { name: weak }) : T("Everything right in every section")), ul);
+  if (more.childElementCount) { const d = el("details", "read"); d.append(el("summary", "", T("Show the other {n} sections", { n: more.childElementCount })), more); s.append(d); }
   s.append(err);
 }
 async function getPaper(want) {
-  let r; try { r = await fetch(`/api/practice?${new URLSearchParams(want)}`, { headers: headers() }); } catch { throw new Error("Chưa nối được tới máy chạy chatbot. Bạn chờ một chút rồi thử lại nhé."); }
+  let r; try { r = await fetch(`/api/practice?${new URLSearchParams(want)}`, { headers: headers() }); } catch { throw new Error(T(NO_LINK)); }
   if (!r.ok) throw new Error(await fail(r));
-  return { ...await r.json(), ...(want.part && { name: `${want.subject}, phần ${want.part}` }) };
+  return { ...await r.json(), ...(want.part && { name: T("{subject}, section {part}", want) }) };
 }
-// Khung Sổ câu sai ở trang Luyện đề
+// The mistakes notebook on the Practice page
 function drawWrongs() {
   if (!wrongs.length) return [];
-  const s = el("section"), h = el("h2", "", "Sổ câu sai"), acts = el("div", "acts"), by = new Map(); s.id = "sai"; h.id = "saiT"; s.setAttribute("aria-labelledby", "saiT");
-  for (const w of wrongs) by.set(w.mon, (by.get(w.mon) || 0) + 1);
-  const start = mon => {
-    const list = wrongs.filter(w => mon === null || w.mon === mon).slice(0, REVIEW);
-    begin({ subject: mon || "", name: mon === null ? "Ôn câu sai" : `Ôn câu sai, ${mon || "chưa rõ môn"}`, note: true, ai: list.every(w => w.q.why), items: list.map(w => ({ ...w.q, mon: w.mon })) });
+  const s = el("section"), h = el("h2", "", T("Mistakes notebook")), acts = el("div", "acts"), by = new Map(); s.id = "mistakes"; h.id = "mistakesT"; s.setAttribute("aria-labelledby", "mistakesT");
+  for (const w of wrongs) by.set(w.subject, (by.get(w.subject) || 0) + 1);
+  const start = subject => {
+    const list = wrongs.filter(w => subject === null || w.subject === subject).slice(0, REVIEW);
+    begin({ subject: subject || "", name: T("My mistakes") + (subject === null ? "" : `, ${subject || T("unknown subject")}`), note: true, ai: list.every(w => w.q.why), items: list.map(w => ({ ...w.q, subject: w.subject })) });
   };
   const b = (cls, text, fn) => { const x = el("button", cls, text); x.type = "button"; x.onclick = fn; return x; };
-  acts.append(b("main", wrongs.length > REVIEW ? `Ôn ${REVIEW} câu` : `Ôn ${wrongs.length > 1 ? `cả ${wrongs.length} câu` : "câu này"}`, () => start(null)));
-  if (by.size > 1) for (const [mon, n] of [...by].sort((x, y) => y[1] - x[1])) acts.append(b("ghost", `${mon || "Chưa rõ môn"} (${n})`, () => start(mon)));
-  acts.append(b("ghost", "Xoá sổ", async () => {
-    if (!confirm(`Xoá cả ${wrongs.length} câu trong sổ? Xoá rồi không lấy lại được.`)) return;
-    try { await sai("readwrite", s => s.clear()); } catch {} await loadWrongs(); drawQuiz();
+  acts.append(b("main", wrongs.length > REVIEW ? T("Redo {n} questions", { n: REVIEW }) : wrongs.length > 1 ? T("Redo all {n} questions", { n: wrongs.length }) : T("Redo this question"), () => start(null)));
+  if (by.size > 1) for (const [subject, n] of [...by].sort((x, y) => y[1] - x[1])) acts.append(b("ghost", `${subject || T("Unknown subject")} (${n})`, () => start(subject)));
+  acts.append(b("ghost", T("Clear the notebook"), async () => {
+    if (!confirm(T("Delete all {n} questions in the notebook? This cannot be undone.", { n: wrongs.length }))) return;
+    try { await mistakes("readwrite", s => s.clear()); } catch {} await loadWrongs(); drawQuiz();
   }));
-  s.append(h, el("p", "", `Có ${wrongs.length} câu bạn từng chọn sai${by.size > 1 ? ` ở ${by.size} môn` : wrongs[0].mon ? ` ở môn ${wrongs[0].mon}` : ""}. Làm đúng lại ${RIGHT_AGAIN} lần thì câu đó tự ra khỏi sổ. Sổ chỉ nằm trên trình duyệt này.`), acts);
+  s.append(h, el("p", "", `${T(by.size > 1 ? "{n} questions you got wrong, in {k} subjects." : wrongs[0].subject ? "{n} questions you got wrong in {name}." : "{n} questions you got wrong.", { n: wrongs.length, k: by.size, name: wrongs[0].subject })} ${T("Get one right {n} times and it leaves the notebook. The notebook is only in this browser.", { n: RIGHT_AGAIN })}`), acts);
   return [s];
 }
 function drawSetup(box) {
-  const f = el("form"), l = el("div"), s = el("button", "field"), set = el("fieldset"), go = el("button", "main", "Bắt đầu"), err = el("p", "err"); f.id = "setup"; go.type = "submit"; err.setAttribute("role", "alert"); err.hidden = true;
-  s.type = "button"; const put = v => { s.value = v; s.textContent = v ? `${v} (${practice[v]} câu)` : "Bấm để chọn môn"; s.setAttribute("aria-label", `Môn: ${v || "chưa chọn"}`); err.hidden = true; };
-  const names = Object.keys(practice).sort((a, b) => a.localeCompare(b, "vi")), old = store.get("monLuyen") || "";
-  put(practice[$("subject").value] ? $("subject").value : practice[old] ? old : ""); l.append("Môn", s); set.append(el("legend", "", "Số câu"));
-  s.onclick = async () => { const v = await pickMon({ names, count: practice, now: s.value, none: "Môn này chưa có đề luyện sẵn. Bạn đóng hộp này rồi bấm Soạn đề bằng AI ở cuối trang nhé." }); if (v) put(v); };
-  for (const n of [10, 20, 40]) { const x = el("label"), r = el("input"); r.type = "radio"; r.name = "n"; r.value = n; r.checked = n === 20; x.append(r, `${n} câu`); set.append(x); }
-  const tl = el("label", "", "Thời gian làm bài"), t = el("select"); t.name = "mins"; t.append(new Option("Không tính giờ", 0), ...[10, 15, 20, 30, 45, 60, 90].map(m => new Option(`${m} phút`, m))); tl.append(t);
+  const f = el("form"), l = el("div"), s = el("button", "field"), set = el("fieldset"), go = el("button", "main", T("Start")), err = el("p", "err"); f.id = "setup"; go.type = "submit"; err.setAttribute("role", "alert"); err.hidden = true;
+  s.type = "button"; const put = v => { s.value = v; s.textContent = v ? `${v} (${T("{n} questions", { n: practice[v] })})` : T("Click to choose a subject"); s.setAttribute("aria-label", subjectName(v)); err.hidden = true; };
+  const names = Object.keys(practice).sort((a, b) => a.localeCompare(b, "vi")), old = store.get("practiceSubject") || store.get("monLuyen") || "";
+  put(practice[$("subject").value] ? $("subject").value : practice[old] ? old : ""); l.append(T("Subject"), s); set.append(el("legend", "", T("Number of questions")));
+  s.onclick = async () => { const v = await pickSubject({ names, count: practice, now: s.value, none: T("There are no ready-made questions for this subject. Close this and press Have the AI write a quiz at the bottom of the page.") }); if (v) put(v); };
+  for (const n of [10, 20, 40]) { const x = el("label"), r = el("input"); r.type = "radio"; r.name = "n"; r.value = n; r.checked = n === 20; x.append(r, `${n}`); set.append(x); }
+  const tl = el("label", "", T("Time limit")), t = el("select"); t.name = "mins"; t.append(new Option(T("No time limit"), 0), ...[10, 15, 20, 30, 45, 60, 90].map(m => new Option(T("{n} minutes", { n: m }), m))); tl.append(t);
   f.append(l, set, tl, err, go);
   f.onsubmit = async e => {
-    e.preventDefault(); if (!s.value) { err.hidden = false; err.textContent = "Bạn chọn môn trước nhé."; s.focus(); return; }
-    go.disabled = true; err.hidden = true; store.set("monLuyen", s.value);
+    e.preventDefault(); if (!s.value) { err.hidden = false; err.textContent = T(PICK_FIRST); s.focus(); return; }
+    go.disabled = true; err.hidden = true; store.set("practiceSubject", s.value);
     try {
       begin({ ...await getPaper({ subject: s.value, n: new FormData(f).get("n") }), mins: +t.value });
     } catch (x) { err.hidden = false; err.textContent = x.message; }
     finally { go.disabled = false; }
   };
-  box.append(...drawWrongs(), el("h2", "", "Luyện đề trắc nghiệm"), el("p", "lead", "Câu hỏi lấy ngẫu nhiên từ tài liệu của trường và chấm theo đáp án ghi trong đó. Chọn thời gian nếu muốn thi thử như thật: có đồng hồ đếm ngược, hết giờ tự nộp."), f);
+  box.append(...drawWrongs(), el("h2", "", T("Multiple-choice practice")), el("p", "lead", T("Questions are drawn at random from the school's documents and marked with the answers given there. Set a time limit for a realistic mock exam: a clock counts down and the paper is handed in when time runs out.")), f);
   const more = el("p", "lead"), acts = el("div", "acts");
-  for (const [k, name] of [["book", "Đề cương trắc nghiệm"], ["quiz", "Soạn đề bằng AI"]]) { const b = el("button", "ghost", name); b.type = "button"; b.onclick = () => openCompose(s.value, k); acts.append(b); }
-  more.style.marginBlockStart = "1.8rem"; more.append("Muốn ôn hết câu của một môn, bấm câu nào hiện đáp án câu đó, hoặc môn của bạn không có ở trên?"); box.append(more, acts);
+  for (const [k, name] of [["book", T("Study set")], ["quiz", T("Have the AI write a quiz")]]) { const b = el("button", "ghost", name); b.type = "button"; b.onclick = () => openCompose(s.value, k); acts.append(b); }
+  more.style.marginBlockStart = "1.8rem"; more.append(T("Want to go through every question of a subject and see each answer at once, or is your subject not listed above?")); box.append(more, acts);
 }
 
-
+// Switching the language redraws what is on screen; chats, the paper in progress and typed text all stay
+langButton($("lang"), change => {
+  if (ctrl) return toast(T(BUSY));
+  const [shots, practising, subject, making] = [pics, document.body.classList.contains("quizzing"), $("subject").value, $("mSubject").value];
+  change(); hintBox(); busy(false);
+  show(conv); pics = shots; drawPics(); setSubject(subject); setMSubject(making); loadWrongs(); if (practising) setMode(true);
+});
 function gate(msg) { $("codeErr").textContent = msg || ""; if (!$("gate").open) $("gate").showModal(); }
 $("gate").addEventListener("cancel", e => e.preventDefault());
 async function enter(quiet) {
@@ -1191,10 +1213,10 @@ async function enter(quiet) {
     ({ subjects, practice, books } = await r.json()); store.set("code", code);
     await loadWrongs(); setInterval(tick, 1000);
     $("gate").close(); if (paper) setMode(true); else $("box").focus();
-  } catch { gate("Chưa nối được tới máy chạy chatbot, có thể máy đó đang tắt. Bạn tải lại trang sau ít phút nhé."); }
+  } catch { gate(T("Cannot reach the computer that runs the chatbot, it may be off. Reload the page in a few minutes.")); }
 }
 $("gateForm").addEventListener("submit", e => { e.preventDefault(); code = $("code").value.trim(); enter(); });
-reopen().finally(() => enter(true)); // máy chủ không đặt mã thì vào thẳng, có đặt thì hiện hộp nhập mã
+reopen().finally(() => enter(true)); // without an access code on the server this goes straight in, otherwise the code box appears
 </script>
 </body>
 </html>

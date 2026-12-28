@@ -1,4 +1,4 @@
-"""So chế độ thường với "Nghĩ kỹ hơn" trên bài nhiều bước: python scripts/test_think.py [thuong|ky]"""
+"""Compare normal mode with "Think harder" on multi-step problems: python scripts/test_think.py [normal|think]"""
 import re
 import sys
 from test_chat import ask
@@ -10,10 +10,10 @@ CASES = [
     ("An nói: Bình nói dối. Bình nói: Cường nói dối. Cường nói: An và Bình đều nói dối. Biết mỗi người hoặc luôn nói thật hoặc luôn nói dối. Ai nói thật?", r"(?i)(chỉ (có )?\W*bình|bình\W* (là người )?(duy nhất )?(luôn )?nói (thật|sự thật))"),
 ]
 if __name__ == "__main__":
-    for think in [x for x in (False, True) if len(sys.argv) < 2 or (sys.argv[1] == "ky") == x]:
+    for think in [x for x in (False, True) if len(sys.argv) < 2 or (sys.argv[1] == "think") == x]:
         n = 0
         for q, pat in CASES:
             text, done, err, first, total = ask(q, think=think)
             good = bool(re.search(pat, text)); n += good
-            print(f"{'ĐẠT ' if good else 'HỎNG'} {'nghĩ kỹ' if think else 'thường '} {total:5.1f}s {q[:50]}", "" if good else "\n   " + (err or text)[-700:].replace("\n", " "), flush=True)
-        print(f"{'Nghĩ kỹ' if think else 'Thường'}: {n}/{len(CASES)}", flush=True)
+            print(f"{'PASS' if good else 'FAIL'} {'think ' if think else 'normal'} {total:5.1f}s {q[:50]}", "" if good else "\n   " + (err or text)[-700:].replace("\n", " "), flush=True)
+        print(f"{'Think harder' if think else 'Normal'}: {n}/{len(CASES)}", flush=True)

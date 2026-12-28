@@ -1,4 +1,4 @@
-"""Ngân hàng câu trắc nghiệm có đáp án lấy từ tài liệu, để không phải nhờ model đoán đáp án."""
+"""Bank of multiple-choice questions whose key comes from the documents, so the model does not have to guess the answer."""
 import json
 import random
 import re
@@ -18,20 +18,20 @@ def flat(s):
     return re.sub(r"[\W_]+", "", strip_accents(s).lower())
 
 
-SIGNS = {"<": "nhohon", ">": "lonhon", "=": "bang", "≤": "nhobang", "≥": "lonbang", "+": "cong"}
+SIGNS = {"<": "lessthan", ">": "morethan", "=": "equals", "≤": "atmost", "≥": "atleast", "+": "plus"}
 
 
 def flat_option(s):
-    """Như flat nhưng giữ dấu so sánh và dấu âm, vì có câu các phương án chỉ khác nhau ở đó."""
-    s = re.sub(r"(?<!\w)[-−–]\s?(?=\d)", " am", s)
+    """Like flat, but keeps comparison and minus signs, because the options of some questions differ only there."""
+    s = re.sub(r"(?<!\w)[-−–]\s?(?=\d)", " minus", s)
     return flat("".join(SIGNS.get(c, c) for c in s))
 
 
 def likeness(a, b):
-    """Độ giống của hai phương án, 0 nếu khác con số hay đúng/sai; chấp nhận lệch vài ký tự do lỗi gõ hoặc OCR."""
+    """How alike two options are, 0 when a number or true/false differs; a few characters may differ because of typos or OCR."""
     if a == b:
         return 1
-    hard = r"am(?=\d)|\d+|sai|dung|khong|" + "|".join(SIGNS.values())
+    hard = r"minus(?=\d)|\d+|sai|dung|khong|" + "|".join(SIGNS.values())
     if min(len(a), len(b)) <= 12 or re.findall(hard, a) != re.findall(hard, b):
         return 0
     r = SequenceMatcher(None, a, b).ratio()
@@ -39,7 +39,7 @@ def likeness(a, b):
 
 
 def options(text):
-    """Tách 'A. ... B. ...' thành {chữ cái: nội dung}; phương án có thể nằm chung một dòng."""
+    """Split 'A. ... B. ...' into {letter: text}; the options may share one line."""
     parts = re.split(r"(?m)^\s*([A-Da-d])\s*[.)]\s*", text)
     if len(parts) < 7:
         parts = re.split(r"(?:^|\s)([A-Da-d])\s*[.)]\s*", text)
@@ -50,7 +50,7 @@ def options(text):
 
 
 def parse(pages):
-    """Đọc các trang của một file, trả về danh sách câu hỏi có đáp án."""
+    """Read the pages of one file and return the questions that have a key."""
     text, starts = "", []
     for p in pages:
         starts.append(len(text))
@@ -67,7 +67,7 @@ def parse(pages):
         for x in parts[1:]:
             letter = re.search(r"([A-Da-d])\s*[.)]", x)[1].upper()
             if letter in opts:
-                opts = {}  # hai câu dính nhau, không chắc đáp án thuộc câu nào
+                opts = {}  # two questions ran together, unclear which one the key belongs to
                 break
             opts[letter] = " ".join(re.sub(r"^(\[ĐÁP ÁN\] )?[A-Da-d]\s*[.)]\s*", "", x).split())
             if x.startswith(MARK):
@@ -80,14 +80,14 @@ def parse(pages):
 
 
 STAMP = re.compile(r"\s*(?:The correct answer is|Select one)\s*:.*$|\s*(?:[IlL1]OMoAR\s*)?c?PSD\s*\|\s*\d+\s*|\s*[IlL1]OMoAR\w*\s*")
-# câu cần hình, lộ lời giải trong phương án, hai phương án dính nhau, ký tự vỡ: hỏi đáp thì dùng được nhưng ra đề thì không
+# needs a figure, gives away the solution, two options run together, broken characters: fine for answering, not for a quiz
 UNFIT = re.compile(r"giải thích|hướng dẫn giải|\((xem|theo|trang|chương|slide)\b|theo (khoản|điều) \d+.*\)|(trong|như|theo) hình|hình (vẽ|bên|sau|dưới|trên)|sơ đồ|đồ thị|biểu tượng (sau|này|trên|bên)|đoạn (văn|trích|thơ)|câu (trên|trước)"
                    r"|\s[a-dA-D]\s?[.)]\s|đáp án|[\uf000-\uf0ff\ufffd]|\.{6,}"
-                   r"|(?<!\w)(ịch|ể|ến|ược|ội|iểm|iều|ại|ặc|ảng|ầu|ịnh|ộng|ồng|ường|ất)(?!\w)", re.I)  # dòng cuối: file mất chữ "đ"
+                   r"|(?<!\w)(ịch|ể|ến|ược|ội|iểm|iều|ại|ặc|ảng|ầu|ịnh|ộng|ồng|ường|ất)(?!\w)", re.I)  # last line: files that lost the letter "đ"
 
 
 def tidy(stem):
-    """Bỏ dấu in của trình duyệt và số thứ tự còn sót ở đầu câu: "24 Trong tình huống", ". Theo Hồ Chí Minh"."""
+    """Remove browser print stamps and leftover numbering at the start: "24 Trong tình huống", ". Theo Hồ Chí Minh"."""
     s = STAMP.sub(" ", re.sub(r"\d*\s*\d+/\d+/\d+(,? \d+:\d+)?\s+about:blank\s+\d+/\d+", " ", stem)).strip()
     s = re.sub(r"^\d{1,2}\s*[.):]\s*|^[.):,;]\s+", "", s)
     s = re.sub(r"^\d{1,3}\s+(?=(\w))", lambda m: "" if m[1].isupper() else m[0], s).strip()
@@ -95,16 +95,16 @@ def tidy(stem):
 
 
 def cut(s):
-    """Câu mất phần đầu: "000 đồng/chai, thuế suất...", "là nội dung thương quyền số mấy?", nửa sau của một câu kể."""
+    """A question that lost its beginning: "000 đồng/chai, thuế suất...", "là nội dung thương quyền số mấy?", or the second half of a statement."""
     return bool(re.match(r"\d{3}(?!\d)|\d+\s*/|là\b", s)) or s[:1].islower() and s.endswith(".")
 
 
 def practice(items):
-    """Chọn câu đủ sạch để ra đề, gom theo môn. Bỏ câu trùng và câu mà các tài liệu ghi đáp án khác nhau."""
+    """Pick questions clean enough for a quiz, by subject. Duplicates go, and so do questions whose documents disagree on the key."""
     seen, by = {}, {}
     for q in items:
         stem, opts = tidy(q["stem"]), {k: STAMP.sub(" ", v).strip() for k, v in q["options"].items()}
-        # có tài liệu ghi chữ cái đáp án ngay sau câu, dính vào phương án cuối: "1943 b"
+        # some documents write the key letter right after the question, stuck to the last option: "1943 b"
         opts = {k: re.sub(rf"(?<!và)(?<!hoặc)(?<!,)(?<!&)(?<!câu)(?<!ý)(?<!không)\s+{q['answer'].lower()}$", "", v) for k, v in opts.items()}
         size = [len(v) for v in opts.values()]
         if not 15 <= len(stem) <= 400 or cut(stem) or min(size) < 1 or max(size) > 220 or max(size) > 4 * sorted(size)[-2] + 40 \
@@ -126,13 +126,13 @@ def practice(items):
     return {k: v for k, v in by.items() if len(v) >= 10}
 
 
-# phương án nhắc tới phương án khác thì giữ nguyên thứ tự
+# options that refer to other options keep their order
 LINKED = re.compile(r"\b(cả|tất cả|đều (đúng|sai|không)|(câu|ý|phương án|đáp án) (trên|này|kia|nào|[a-d])|(ở|nêu|kể|nào) trên|không (câu|ý|phương án|đáp án)|các \w+ trên|all|none|both|above)\b"
                     r"|\b[a-d]\b\s*(,|và|&|and|hoặc)\s*\b[a-d]\b", re.I)
 
 
 def shuffled(item, rng=random):
-    """Đảo thứ tự phương án, vì có tài liệu mọi câu đều đáp án A."""
+    """Shuffle the options, because in some documents every answer is A."""
     rows = sorted(item["options"].items())
     if not any(LINKED.search(v) for _, v in rows):
         rng.shuffle(rows)
@@ -148,9 +148,9 @@ class Bank:
         self.practice = practice(self.items)
 
     def find(self, question, subject=None, limit=3):
-        """Câu trong tài liệu có đề nằm trọn trong câu người dùng gửi: mỗi đáp án khác nhau một mục, nhiều file ghi nhất đứng trước.
+        """Bank questions whose whole stem is inside the user's message: one entry per distinct answer, the one given by most files first.
 
-        Nếu người dùng gửi kèm phương án thì mọi phương án phải khớp, vì nhiều câu trùng đề nhưng khác phương án.
+        When the user sent options, all of them must match, because many questions share a stem but not the options.
         """
         q, mine, out = flat(question), {k: flat_option(v) for k, v in options(question).items()}, []
         for it in self.items:
@@ -165,7 +165,7 @@ class Bank:
                 if len(set(pair.values())) < len(it["options"]):
                     continue
             elif len(it["key"]) < 0.8 * len(q):
-                continue  # câu hỏi thường chỉ tình cờ chứa một đề ngắn
+                continue  # an ordinary question that happens to contain a short stem
             out.append((len(it["key"]), it, pair))
         best, res = max((n for n, *_ in out), default=0), {}
         for n, it, pair in out:
@@ -176,10 +176,10 @@ class Bank:
                 res[sign]["files"].add(it["title"])
             else:
                 res[sign] = {"item": it, "letter": pair.get(it["answer"]), "files": {it["title"]},
-                             # đề viết lại theo thứ tự phương án của người dùng để chữ cái không bị lệch
+                             # rewritten in the user's option order so that the letters match
                              "text": it["stem"] + "".join(
                                  f"\n{MARK if k == it['answer'] else ''}{pair.get(k, k) if pair else '-'}{'.' if pair else ''} {v}"
                                  for k, v in sorted(it["options"].items(), key=lambda x: pair.get(x[0], x[0])))}
         if len(res) > limit:
-            return []  # đề quá chung chung, không biết là câu nào
+            return []  # the stem is too general to tell which question it is
         return sorted(res.values(), key=lambda r: -len(r["files"]))[:limit]

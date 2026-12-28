@@ -1,4 +1,4 @@
-"""Kiểm tra phần nhận lời nhờ soạn bài, không cần bật AI: python scripts/test_compose_rules.py"""
+"""Check how requests for quizzes and outlines are recognised. Needs no AI: python scripts/test_compose_rules.py"""
 import sys
 from pathlib import Path
 
@@ -18,6 +18,9 @@ WANT = [
     ("Đáp án câu trắc nghiệm về thương quyền 4 là gì", None), ("làm đề thi này giúp mình", None), ("theo đề cương thì ROE là gì", None),
     ("Tạo lập doanh nghiệp là gì?", None), ("trắc nghiệm: ICAO là gì A. x B. y C. z D. t", None), ("làm bài tập 3", None), ("viết công thức tính ROE", None),
     ("cho ví dụ về cầu co giãn", None), ("đề thi thường ra phần nào của môn thuế", None), ("soạn thảo văn bản hành chính là gì", None),
+    ("make a 10-question quiz on Thuế", ("quiz", 10)), ("Make a quiz of 5 questions for Thuế", ("quiz", 5)), ("write an outline of chapter 2 of Marketing căn bản", ("outline", 0)),
+    ("Write a revision outline for Thuế", ("outline", 0)), ("Make a study set for Thuế", ("book", 0)), ("Make a study set of 50 questions for Thuế", ("book", 50)),
+    ("What is a safety management system (SMS)?", None), ("Explain this question", None), ("What is price elasticity of demand? Give an example", None),
 ]
 SUBJECTS = ["Thuế", "Marketing căn bản", "Triết học Mác - Lênin", "Kinh tế vi mô", "Kinh tế vĩ mô", "Tiếng Anh", "Tiếng Anh thương mại", "Pháp luật đại cương", "Pháp luật hàng không"]
 SUBJECT = [("soạn 10 câu trắc nghiệm môn Thuế", "Thuế"), ("trac nghiem marketing can ban", "Marketing căn bản"), ("đề cương môn triết", "Triết học Mác - Lênin"),
@@ -31,6 +34,6 @@ TIDY = [("24 Trong tình huống nào", "Trong tình huống nào"), ("28. Honda
 bad += [(q, plain(q, s), w) for q, s, w in PLAIN if plain(q, s) != w] + [(q, tidy(q), w) for q, w in TIDY if (None if cut(tidy(q)) else tidy(q)) != w]
 WANT += PLAIN + TIDY
 for b in bad:
-    print("HỎNG", *b)
-print(f"{len(WANT) + len(SUBJECT) - len(bad)}/{len(WANT) + len(SUBJECT)} đạt")
+    print("FAIL", *b)
+print(f"{len(WANT) + len(SUBJECT) - len(bad)}/{len(WANT) + len(SUBJECT)} passed")
 sys.exit(bool(bad))

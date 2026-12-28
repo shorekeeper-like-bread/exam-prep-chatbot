@@ -4,14 +4,15 @@ graphify-out/
 .claude/
 .env*
 
-# tài liệu của trường và mọi thứ tạo ra từ đó: có bản quyền, nhiều GB, tạo lại bằng scripts/
+# university documents and everything built from them: copyrighted, several GB, rebuilt by scripts/
 data/
 
-# tải riêng, xem README
+# downloaded separately, see README
 tools/
 
-# link đang chạy, có thể kèm mã truy cập
+# active tunnel links, may contain the access code
+*-LINK.txt
 LINK-*.txt
 
-# ghi chú làm việc trên máy, có đường dẫn và link riêng
+# local working notes with machine paths and private links
 HANDOFF.md
